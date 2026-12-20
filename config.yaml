@@ -11,13 +11,13 @@
 carpentry: 'dc'
 
 # Overall title for pages.
-title: 'Introduction to R for AU Psychology'
+title: 'Introduction to Positron and Bayesian Statistics'
 
 # Date the lesson was created (YYYY-MM-DD, this is empty by default)
 created: '2026-01-27'
 
 # Comma-separated list of keywords for the lesson
-keywords: 'software, data, lesson, The Carpentries'
+keywords: 'Positron, R, Bayesian statistics, BayesFactor, JAGS, The Carpentries'
 
 # Life cycle stage of the lesson
 # possible values: pre-alpha, alpha, beta, stable
@@ -27,7 +27,7 @@ life_cycle: 'stable'
 license: 'CC-BY 4.0'
 
 # Link to the source repository for this lesson
-source: 'https://github.com/datacarpentry/r-socialsci'
+source: 'https://github.com/WilliamNgiam/intro-to-bayes'
 
 # Default branch of your lesson
 branch: 'main'
@@ -83,4 +83,4 @@ profiles:
 # sandpaper and varnish versions) should live
 
 
-url: 'https://datacarpentry.org/r-socialsci'
+url: 'https://williamngiam.github.io/intro-to-bayes'

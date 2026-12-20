@@ -180,7 +180,7 @@ If any folder is missing, create it with `dir.create("folder_name")` before movi
 
 Type (or paste) the following R code into your **`scripts/01_positron_tour.R`** file and execute it line by line with <kbd>Ctrl</kbd> + <kbd>Enter</kbd> / <kbd>Cmd</kbd> + <kbd>Return</kbd>:
 
-```{r ex2-positron-workflow}
+```{r ex2-positron-workflow, fig.alt="Scatter plot of 25 draws from a Beta(7, 3) distribution clustered around the theoretical mean of 0.70."}
 # Simulate 25 draws from a Beta(7, 3) distribution
 set.seed(42)
 beta_preview <- data.frame(

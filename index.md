@@ -24,14 +24,13 @@ workflow.
 
 **These lessons assume no prior knowledge of the skills or tools.**
 
-To get started, follow the directions in the "[Setup](setup.html)" tab to
-download data to your computer and follow any installation instructions.
+To get started, follow the directions in the "[Setup](setup.html)" section to
+install **R**, **Positron**, **JAGS**, and the required R packages before the workshop.
 
-#### Prerequisites
+### Prerequisites
 
-This lesson requires a working copy of **R** and **Positron**.
-<br>To most effectively use these materials, please make sure to install
-everything *before* working through this lesson.
+This lesson requires a working installation of **R**, **Positron**, and **JAGS**.
+To most effectively use these materials, please install everything *before* working through this lesson.
 
 
 ::::::::::::::::::::::::::::::::::::::::::::::::::
@@ -41,7 +40,7 @@ everything *before* working through this lesson.
 ## For Instructors
 
 If you are teaching this lesson in a workshop, please see the
-[Instructor notes](https://williamngiam.github.io/2026-AU-intro-to-R/instructor/instructor-notes.html)
+[Instructor notes](instructor/instructor-notes.html)
 for helpful tips.
 
 
