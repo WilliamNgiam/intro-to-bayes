@@ -35,35 +35,9 @@ source: Rmd
 
 The term **`R`** refers to both the statistical programming language and the software engine that executes code written in that language.
 
-[**Positron**](https://positron.posit.co/) is a modern Integrated Development Environment (IDE) created by **Posit** (the team behind RStudio, Quarto, and the `tidyverse`) that makes writing R code, exploring datasets, and viewing plots much easier and more interactive.
+[**Positron**](https://positron.posit.co/) is a modern Integrated Development Environment (IDE) created by **Posit** (the team behind RStudio, Quarto, and the `tidyverse`) that is purpose-built for data analysis. Positron is a combination of Visual Studio Code (familiarly, VS Code) and RStudio in the one application, so it can be used for a variety of purposes beyond data analysis. Another advantage of Positron is that it has both *R* and *Python* interpreters, so projects that may need to do analysis across both languages can be conducted in the one place.
 
 To function properly, **Positron needs R installed on your computer**—R is the engine under the hood, while Positron is the dashboard and controls you interact with every day.
-
-<figure>
-
-<div class="row">
-
-<div class="col-md-6">
-
-<img src="fig/r-manual.jpeg" alt="Manual car gear shift representing working with base R alone." width="100%" style="display: block; margin: auto;" />
-
-</div>
-
-<div class="col-md-6">
-
-<img src="fig/r-automatic.jpeg" alt="Automatic car gear shift representing the convenience of working with R inside Positron." width="100%" style="display: block; margin: auto;" />
-
-</div>
-
-</div>
-
-<figcaption>
-
-Positron extends what R can do and makes it much easier to write R scripts, explore tables, and inspect plots. <a href="https://unsplash.com/photos/D19rXKDUPYM">Left photo credit</a>; <a href="https://unsplash.com/photos/Wec3M4dY_LE">Right photo credit</a>.
-
-</figcaption>
-
-</figure>
 
 ## Why learn R for Bayesian statistics?
 
@@ -95,7 +69,7 @@ Please install **R first**, then **Positron**, and finally **JAGS** (a standalon
    - Go to the [Positron download page](https://positron.posit.co/download.html).
    - Download the macOS `.dmg` installer (Universal or matching your Mac architecture), open it, and drag **Positron** into your `Applications` folder.
 3. **Install JAGS** *(required for Episodes 04 and 05)*
-   - Download the latest `JAGS-4.x.y.dmg` from [JAGS on SourceForge (Mac OS X)](https://sourceforge.net/projects/mcmc-jags/files/JAGS/4.x/Mac%20OS%20X/) and run the `.pkg` installer inside.
+   - Download the latest `JAGS-5.x.y.dmg` from [JAGS on SourceForge (Mac OS X)](https://sourceforge.net/projects/mcmc-jags/files/JAGS/5.x/Mac%20OS%20X/) and run the `.pkg` installer inside.
    - *(Alternative if you use Homebrew in Terminal: `brew install jags`.)*
 
 ### Windows
@@ -108,7 +82,7 @@ Please install **R first**, then **Positron**, and finally **JAGS** (a standalon
    - Go to the [Positron download page](https://positron.posit.co/download.html).
    - Download the Windows `.exe` installer (the **User Installer** does not require administrator privileges) and run it.
 3. **Install JAGS** *(required for Episodes 04 and 05)*
-   - Go to [JAGS on SourceForge (Windows)](https://sourceforge.net/projects/mcmc-jags/files/JAGS/4.x/Windows/), download `JAGS-4.x.y.exe`, and run the installer.
+   - Go to [JAGS on SourceForge (Windows)](https://sourceforge.net/projects/mcmc-jags/files/JAGS/5.x/Windows/), download `JAGS-5.x.y.exe`, and run the installer.
 
 ### Linux (Ubuntu / Debian)
 
@@ -137,7 +111,7 @@ Please install **R first**, then **Positron**, and finally **JAGS** (a standalon
 Once R, Positron, and JAGS are installed:
 
 1. Launch **Positron**.
-2. Look at the **Console** pane at the bottom of the window. Positron automatically detects your R installation and starts an interactive R session displaying the R version banner and a `>` prompt.
+2. Look at the **Console** pane at the bottom of the window. Positron automatically detects your R installation and starts an interactive R session displaying the R version banner and a `>` prompt. The Console functions exactly the same as in RStudio. 
    - *(If no session is active yet, click **Start Session** or the **Interpreter picker** in the top-right corner and select **R**.)*
 3. Copy and paste the following command into Positron's **R Console** and press <kbd>Enter</kbd> (requires an internet connection):
 

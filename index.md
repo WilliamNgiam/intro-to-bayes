@@ -6,11 +6,7 @@ This is the starting page for a workshop introducing Positron and Bayesian stati
 
 * Dr William Ngiam (lead)
 
-This workshop is an introduction to the Positron IDE for those with experience programming in *R* 
-(or could use a refresher in *R*). These lessons were built using the format of [The Carpentries](https://carpentries.org/), in case they might adopt it as a lesson plan template.
-The Carpentries's aim is to teach researchers basic concepts, skills,
-and tools for working with data so that they can get more done in
-less time, and with less pain. 
+This workshop is an introduction to the Positron IDE for those with experience (or could use a refresher) programming in *R*. These lessons were built using the workshop format of [The Carpentries](https://carpentries.org/), in case they might adopt it as a lesson plan template. The Carpentries's aim is to teach researchers basic concepts, skills, and tools for working with data so that they can get more done in less time, and with less pain. 
 
 The workshop covers how to set-up Positron, Bayes' Theorem, Bayesian t-tests, Bayesian estimation and Bayesian linear regression.
 

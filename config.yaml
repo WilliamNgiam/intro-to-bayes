@@ -8,20 +8,20 @@
 # lc: Library Carpentry
 # cp: Carpentries (to use for instructor training for instance)
 # incubator: The Carpentries Incubator
-carpentry: 'dc'
+carpentry: 'incubator'
 
 # Overall title for pages.
 title: 'Introduction to Positron and Bayesian Statistics'
 
 # Date the lesson was created (YYYY-MM-DD, this is empty by default)
-created: '2026-01-27'
+created: '2027-12-20'
 
 # Comma-separated list of keywords for the lesson
 keywords: 'Positron, R, Bayesian statistics, BayesFactor, JAGS, The Carpentries'
 
 # Life cycle stage of the lesson
 # possible values: pre-alpha, alpha, beta, stable
-life_cycle: 'stable'
+life_cycle: 'alpha'
 
 # License of the lesson
 license: 'CC-BY 4.0'

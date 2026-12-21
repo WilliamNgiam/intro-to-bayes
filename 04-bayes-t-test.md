@@ -460,16 +460,16 @@ We can also check prior sensitivity across `ttestBF()`'s three Cauchy scale pres
 
 
 ``` r
-c(
-  medium    = extractBF(ttestBF(recall_score ~ condition, data = memory_study, rscale = "medium"),    onlybf = TRUE),
-  wide      = extractBF(ttestBF(recall_score ~ condition, data = memory_study, rscale = "wide"),      onlybf = TRUE),
-  ultrawide = extractBF(ttestBF(recall_score ~ condition, data = memory_study, rscale = "ultrawide"), onlybf = TRUE)
-)
+scales <- c("medium", "wide", "ultrawide")
+
+sapply(scales, function(r) {
+  extractBF(ttestBF(formula = recall_score ~ condition, data = clean_data, rscale = r), onlybf = TRUE)
+})
 ```
 
 ``` error
 Error in `h()`:
-! error in evaluating the argument 'x' in selecting a method for function 'extractBF': default method not implemented for type 'list'
+! error in evaluating the argument 'x' in selecting a method for function 'extractBF': object 'clean_data' not found
 ```
 
 Across all three prior scales, $BF_{10}$ stays between `11.6` and `13.6`, confirming strong support for a retrieval-practice effect.
