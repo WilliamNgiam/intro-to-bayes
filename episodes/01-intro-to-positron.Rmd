@@ -47,12 +47,13 @@ Now that you have **R** and **Positron** installed (see the previous episode if 
 Launch **Positron**. Its window is divided into four main areas:
 
 1. **Activity Bar & Primary Sidebar (Left)**
+The main icons you will use from the sidebar are:
    - **Explorer** (folder icon): Browse, create, rename, and organize files and folders in your project.
    - **Search** (magnifying glass): Search for text or function names across every script in your project folder.
    - **Source Control** (branch icon) and **Extensions** (blocks icon): Manage Git version control and optional editor extensions.
    - *Coming from RStudio?* If you already have RStudio keyboard shortcuts in muscle memory, open Settings (<kbd>Ctrl</kbd> + <kbd>,</kbd> on Windows/Linux or <kbd>Cmd</kbd> + <kbd>,</kbd> on macOS) and search for **`RStudio Keymap`** to enable classic RStudio shortcuts!
 2. **Editor Pane (Top Center)**
-   - Where you write and save R scripts (`.R`) and R Markdown or Quarto documents (`.Rmd` / `.qmd`).
+   - Where you write and save R scripts (`.R`) and R Markdown or Quarto documents (`.Rmd` / `.qmd`). Open a new file by pressing "New" in the top-left and simply selecting a file (such as a .R file for now).
    - Place your cursor on a line (or highlight multiple lines) and press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> (Windows/Linux) or <kbd>Cmd</kbd> + <kbd>Return</kbd> (macOS) to run the code in the R Console and advance to the next line.
 3. **Console & Terminal Panel (Bottom Center)**
    - **Console**: Your live interactive R session. Using the **Interpreter picker** at the top of the Console (or top-right corner of the window), you can start a session or restart a clean R session (<kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>0</kbd>).

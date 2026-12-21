@@ -308,11 +308,11 @@ We obtain $BF_{10} \approx 13.59$: the recall scores are **about 13.6 times more
 We can also check prior sensitivity across `ttestBF()`'s three Cauchy scale presets (`"medium"` $r \approx 0.707$, `"wide"` $r = 1$, and `"ultrawide"` $r \approx 1.414$):
 
 ```{r rscale-sensitivity}
-c(
-  medium    = extractBF(ttestBF(recall_score ~ condition, data = memory_study, rscale = "medium"),    onlybf = TRUE),
-  wide      = extractBF(ttestBF(recall_score ~ condition, data = memory_study, rscale = "wide"),      onlybf = TRUE),
-  ultrawide = extractBF(ttestBF(recall_score ~ condition, data = memory_study, rscale = "ultrawide"), onlybf = TRUE)
-)
+scales <- c("medium", "wide", "ultrawide")
+
+sapply(scales, function(r) {
+  extractBF(ttestBF(formula = recall_score ~ condition, data = clean_data, rscale = r), onlybf = TRUE)
+})
 ```
 
 Across all three prior scales, $BF_{10}$ stays between `11.6` and `13.6`, confirming strong support for a retrieval-practice effect.
