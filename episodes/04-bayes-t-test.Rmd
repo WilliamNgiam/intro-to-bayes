@@ -366,7 +366,7 @@ bf_music_ultra <- ttestBF(formula = rt_ms ~ group, data = music_study, rscale = 
 
 ## Why JAGS? Building custom Bayesian models
 
-`ttestBF()` from the **`BayesFactor`** package, which allowed us to run a Bayesian *t*-test in a single line of R code using a built-in Cauchy prior. Pre-packaged functions are fast and convenient, but as your research questions grow richer, you will often want to **write your own statistical model**—choosing custom priors on each parameter, modeling non-normal outcomes, or extending to hierarchical (multilevel) designs common in psychology.
+`ttestBF()` comes from the **`BayesFactor`** package, which allowed us to run a Bayesian *t*-test in a single line of R code using a built-in Cauchy prior. Pre-packaged functions are fast and convenient, but as your research questions grow richer, you will often want to **write your own statistical model**—choosing custom priors on each parameter, modeling non-normal outcomes, or extending to hierarchical (multilevel) designs common in psychology.
 
 **JAGS** (*Just Another Gibbs Sampler*) is a probabilistic programming language designed specifically for this purpose:
 
@@ -392,7 +392,7 @@ We will use JAGS to take an alternative approach to the Bayesian t-test. Notice 
 1. Both groups are assumed to share **one common standard deviation** ($\sigma_1 = \sigma_2 = \sigma$).
 2. Observations within each group are assumed to follow a **strictly Normal distribution**, which makes mean and SD estimates sensitive to extreme outliers.
 
-In a landmark paper, John Kruschke (2013) introduced **BEST** (*Bayesian Estimation Supersedes the t-Test*)—popularized interactively in Rasmus Bååth's web app [**BEST Online**](https://www.sumsar.net/best_online/). Instead of testing a point-null hypothesis, BEST treats two-group comparison purely as a **rich parameter estimation problem**:
+In a [landmark paper](https://doi.org/10.1037/a0029146), John Kruschke (2013) introduced **BEST** (*Bayesian Estimation Supersedes the t-Test*)—popularized interactively in Rasmus Bååth's web app [**BEST Online**](https://www.sumsar.net/best_online/). Instead of testing a point-null hypothesis, BEST treats two-group comparison purely as a **rich parameter estimation problem**:
 
 - Group 1 (`reread`) and Group 2 (`retrieval`) each get **their own population mean** ($\mu_1, \mu_2$) *and* **their own population standard deviation** ($\sigma_1, \sigma_2$).
 - Instead of a Normal distribution, observations are modeled with a heavy-tailed **Student-*t* likelihood** whose degrees-of-freedom ("normality") parameter $\nu$ is estimated directly from the data.
@@ -445,7 +445,9 @@ Let's fit Kruschke's BEST model to our `memory_study` dataset and draw `15,000` 
 
 ```{r fit-best-memory, message=FALSE}
 library(rjags)
+library(coda)
 
+# 1. Load in the data as a list
 best_data <- list(
   y      = memory_study$recall_score,
   g      = as.numeric(memory_study$condition), # 1 = reread, 2 = retrieval
@@ -454,6 +456,7 @@ best_data <- list(
   sd_y   = sd(memory_study$recall_score)
 )
 
+# 2. Set up the model text / usually saved as a .txt file
 best_model_string <- "
 model {
   # Student-t likelihood with group-specific mean and precision
@@ -478,14 +481,16 @@ model {
 }
 "
 
+# 3. Run the MCMC
 set.seed(202)
-best_conn <- textConnection(best_model_string)
+best_conn <- textConnection(best_model_string) 
 best_mod <- jags.model(best_conn, data = best_data, n.chains = 3, n.adapt = 1000, quiet = TRUE)
 close(best_conn)
 
 # Burn-in
 update(best_mod, n.iter = 2000)
 
+# 4. Draw posterior samples from MCMC chains
 # Draw posterior samples for group means, group SDs, and normality nu
 best_samples <- coda.samples(
   best_mod,

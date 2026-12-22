@@ -25,7 +25,6 @@ source: Rmd
 
 :::::::::::::::::::::::::::::::::::::::: questions
 
-- Why use a probabilistic programming language like JAGS when packages like `BayesFactor` already exist?
 - How do I write and fit a Bayesian linear regression model in JAGS from R in Positron?
 - How do I check whether my MCMC chains converged reliably?
 - How do I interpret posterior slopes, 95% credible intervals, and posterior regression lines?
