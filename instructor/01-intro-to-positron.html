@@ -230,6 +230,7 @@
         <ul><li><a href="#welcome-to-positron">Welcome to Positron</a></li>
 <li><a href="#a-tour-of-the-positron-interface">A tour of the Positron interface</a></li>
 <li><a href="#organizing-a-neat-project-directory-structure">Organizing a neat project directory structure</a></li>
+<li><a href="#version-control-with-git-and-github-in-positron">Version control with Git and GitHub in Positron</a></li>
 <li><a href="#interacting-with-r-in-positron">Interacting with R in Positron</a></li>
         </ul></div><!--/div.accordion-body-->
     </div><!--/div.accordion-collapse-->
@@ -351,7 +352,7 @@
 
 
 
-        <p>Estimated time: <i aria-hidden="true" data-feather="clock"></i> 45 minutes</p>
+        <p>Estimated time: <i aria-hidden="true" data-feather="clock"></i> 60 minutes</p>
 
         <div class="text-end">
           <button role="button" aria-pressed="false" tabindex="0" id="expand-code" class="pull-right" data-expand="Expand All Solutions " data-collapse="Collapse All Solutions "> Expand All Solutions <i aria-hidden="true" data-feather="plus"></i></button>
@@ -367,12 +368,13 @@
 <div id="collapseInstructor1" class="accordion-collapse collapse" data-bs-parent="#accordionInstructor1" aria-labelledby="headingInstructor1">
 <div class="accordion-body">
 <ul><li>The main goal of this episode is to get every learner comfortable
-navigating <strong>Positron</strong> with <strong>R</strong> and working
-inside a single, neatly organized project directory (<code>data/</code>,
-<code>scripts/</code>, <code>outputs/</code>, <code>reports/</code>)
-that they will use across the remaining episodes.</li>
+navigating <strong>Positron</strong> with <strong>R</strong>, working
+inside a neatly organized project directory (<code>data/</code>,
+<code>scripts/</code>, <code>outputs/</code>, <code>reports/</code>),
+and tracking their work with <strong>Git</strong> and
+<strong>GitHub</strong>.</li>
 <li>Go slowly when opening the project folder (<strong>File &gt; Open
-Folder…</strong>) and have helpers circulate to confirm two things on
+Folder…</strong>) and have helpers circulate to confirm three things on
 every laptop:
 <ol style="list-style-type: decimal"><li>Positron’s left <strong>Explorer</strong> sidebar displays
 <code>INTRO-TO-BAYES-WORKSHOP</code> as the open workspace, and
@@ -380,6 +382,11 @@ every laptop:
 <li>Every learner has created the <code>data/</code>,
 <code>scripts/</code>, and <code>outputs/</code> subfolders inside
 <code>intro-to-bayes-workshop</code>.</li>
+<li>Learners switch from the <strong>Console</strong> tab
+(<code>&gt;</code> R prompt) to the <strong>Terminal</strong> tab
+(<code>$</code> shell prompt) before running <code>git</code>
+commands—typing <code>git init</code> inside the R Console instead of
+the Terminal is the most common beginner slip!</li>
 </ol></li>
 </ul></div>
 </div>
@@ -396,6 +403,8 @@ every laptop:
 <li>How should I organize my project folders (<code>data/</code>,
 <code>scripts/</code>, <code>outputs/</code>) for reproducible data
 analysis?</li>
+<li>How do I track changes with Git in Positron and sync my project with
+GitHub?</li>
 <li>Why should I use relative paths inside an open project folder rather
 than <code>setwd()</code>?</li>
 <li>How do I run R scripts and inspect variables, data frames, and plots
@@ -408,16 +417,19 @@ in Positron?</li>
 <div class="inner bordered">
 <h3 class="card-title">Objectives</h3>
 <ul><li>Navigate Positron’s core regions for R workflows:
-<strong>Explorer</strong>, <strong>Editor</strong>,
-<strong>Console</strong>, <strong>Variables</strong>, <strong>Data
-Explorer</strong>, <strong>Plots</strong>, and
-<strong>Help</strong>.</li>
+<strong>Explorer</strong>, <strong>Source Control</strong>,
+<strong>Editor</strong>, <strong>Console &amp; Terminal</strong>,
+<strong>Variables</strong>, <strong>Data Explorer</strong>,
+<strong>Plots</strong>, and <strong>Help</strong>.</li>
 <li>Open a project folder as a workspace in Positron (<strong>File &gt;
 Open Folder…</strong>) and understand how the <strong>working
 directory</strong> and relative paths work.</li>
 <li>Set up a clean, reproducible project directory structure
 (<code>data/</code>, <code>scripts/</code>, <code>outputs/</code>, and
 <code>reports/</code>) for the rest of the workshop.</li>
+<li>Initialize a <strong>Git</strong> repository from Positron’s
+<strong>Terminal</strong>, make local commits, connect to
+<strong>GitHub</strong>, and push and pull remote changes.</li>
 <li>Write and execute R scripts line by line, inspect data frames in
 Positron’s <strong>Data Explorer</strong>, and save generated outputs to
 the <code>outputs/</code> folder.</li>
@@ -436,8 +448,9 @@ combines a modern, fast code editor with dedicated tools built
 specifically for data analysis and statistical modeling in R:</p>
 <ul><li>
 <strong>Everything in one window</strong>: Write R scripts, execute
-commands in the R Console, browse project folders, inspect objects in
-memory, and view statistical graphics side by side.</li>
+commands in the R Console, browse project folders, manage Git version
+control, inspect objects in memory, and view statistical graphics side
+by side.</li>
 <li>
 <strong>Folder-first projects</strong>: Unlike RStudio (which uses
 <code>.Rproj</code> files), Positron treats <strong>any folder you
@@ -462,8 +475,8 @@ organize files and folders in your project.</li>
 function names across every script in your project folder.</li>
 <li>
 <strong>Source Control</strong> (branch icon) and
-<strong>Extensions</strong> (blocks icon): Manage Git version control
-and optional editor extensions.</li>
+<strong>Extensions</strong> (blocks icon): Manage Git/GitHub version
+control and optional editor extensions.</li>
 <li>
 <em>Coming from RStudio?</em> If you already have RStudio keyboard
 shortcuts in muscle memory, open Settings (<kbd>Ctrl</kbd> +
@@ -492,7 +505,8 @@ clean R session (<kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Shift</kbd> +
 <kbd>0</kbd>).</li>
 <li>
 <strong>Terminal</strong>: Direct access to your operating system’s
-command-line shell, rooted in your open project folder.</li>
+command-line shell, rooted in your open project folder—where you can run
+system commands like <code>git</code>.</li>
 </ul></li>
 <li>
 <strong>Session Sidebar: Variables, Plots &amp; Help
@@ -621,8 +635,167 @@ everywhere.</p>
 </div>
 </div>
 </div>
+</section><section><h2 class="section-heading" id="version-control-with-git-and-github-in-positron">Version control with Git and GitHub in Positron<a class="anchor" aria-label="anchor" href="#version-control-with-git-and-github-in-positron"></a></h2>
+<hr class="half-width"><p>Now that our project folder is structured, let’s put it under
+<strong>version control</strong> so every script and update we create
+during the workshop is tracked and backed up.</p>
+<ul><li>
+<strong>Git</strong> is a version control system on your computer
+that records snapshots (<strong>commits</strong>) of your files over
+time—eliminating clutter like <code>analysis_final_v2_REAL.R</code> and
+letting you inspect or revert changes anytime.</li>
+<li>
+<strong><a href="https://github.com/" class="external-link">GitHub</a></strong> hosts a
+remote copy of your Git repository online so you can back up your work,
+share reproducible code alongside papers, and collaborate across
+computers.</li>
+</ul><div id="before-starting-check-git-and-your-github-account" class="callout">
+<div class="callout-square">
+<i class="callout-icon" data-feather="bell"></i>
+</div>
+<span class="callout-header">Callout</span>
+<div id="before-starting-check-git-and-your-github-account" class="callout-inner">
+<h3 class="callout-title">Before starting: Check Git and your GitHub
+account</h3>
+<div class="callout-content">
+<ul><li>Make sure you have a free account on <a href="https://github.com/" class="external-link">github.com</a> and <strong>Git</strong>
+installed on your computer (pre-installed or available via Xcode Command
+Line Tools on macOS, <code>apt</code> on Linux, or <a href="https://git-scm.com/" class="external-link">git-scm.com</a> on Windows).</li>
+<li>Notice the two tabs side by side in Positron’s bottom panel:
+<strong>Console</strong> runs <strong>R</strong> commands
+(<code>&gt;</code> prompt), whereas <strong>Terminal</strong> runs
+system shell commands like <strong><code>git</code></strong>. Switch to
+the <strong>Terminal</strong> tab (<kbd>Ctrl</kbd> +
+<kbd><code>&lt;/kbd&gt;) whenever running</code>git` commands!</kbd>
+</li>
+</ul></div>
+</div>
+</div>
+<div class="section level3">
+<h3 id="configure-git-and-make-your-first-commit-in-positrons-terminal">1. Configure Git and make your first commit in Positron’s
+Terminal<a class="anchor" aria-label="anchor" href="#configure-git-and-make-your-first-commit-in-positrons-terminal"></a></h3>
+<p>Click the <strong>Terminal</strong> tab in Positron’s bottom panel
+(next to <strong>Console</strong>). Notice that the terminal
+automatically opens inside your <code>intro-to-bayes-workshop</code>
+directory!</p>
+<p>First, check that Git is available and tell Git your name and email
+address (if you have not configured Git on this computer before) so your
+commits are labeled properly:</p>
+<div class="codewrapper sourceCode" id="cb4">
+<h3 class="code-label">BASH<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
+</h3>
+<pre class="sourceCode bash" tabindex="0"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" tabindex="-1" aria-label="code-block-4-1"></a><span class="fu">git</span> <span class="at">--version</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1" aria-label="code-block-4-2"></a><span class="fu">git</span> config <span class="at">--global</span> user.name <span class="st">"Your Name"</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1" aria-label="code-block-4-3"></a><span class="fu">git</span> config <span class="at">--global</span> user.email <span class="st">"your.email@example.com"</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1" aria-label="code-block-4-4"></a><span class="fu">git</span> config <span class="at">--global</span> init.defaultBranch main</span></code></pre>
+</div>
+<p>Now initialize a new Git repository inside
+<code>intro-to-bayes-workshop</code>:</p>
+<div class="codewrapper sourceCode" id="cb5">
+<h3 class="code-label">BASH<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
+</h3>
+<pre class="sourceCode bash" tabindex="0"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" tabindex="-1" aria-label="code-block-5-1"></a><span class="fu">git</span> init</span></code></pre>
+</div>
+<p>Because <strong>Git tracks files rather than empty folders</strong>,
+let’s create two helpful starter files right from <strong>R</strong> (or
+via <strong>File &gt; New File…</strong>): a short
+<code>README.md</code> describing our folder structure and a
+<code>.gitignore</code> file telling Git to ignore temporary R session
+files:</p>
+<div class="codewrapper sourceCode" id="cb6">
+<h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
+</h3>
+<pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">writeLines</span><span class="op">(</span></span>
+<span>  <span class="fu">c</span><span class="op">(</span><span class="st">"# Intro to Bayes Workshop"</span>, <span class="st">""</span>, <span class="st">"Scripts and Bayesian analyses in Positron."</span><span class="op">)</span>,</span>
+<span>  <span class="st">"README.md"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu">writeLines</span><span class="op">(</span><span class="fu">c</span><span class="op">(</span><span class="st">".Rhistory"</span>, <span class="st">".RData"</span>, <span class="st">".DS_Store"</span><span class="op">)</span>, <span class="st">".gitignore"</span><span class="op">)</span></span></code></pre>
+</div>
+<p>Switch back to the <strong>Terminal</strong> tab and run the core
+three-step Git workflow (<strong>status <span class="math inline">\(\rightarrow\)</span> stage <span class="math inline">\(\rightarrow\)</span> commit</strong>):</p>
+<div class="codewrapper sourceCode" id="cb7">
+<h3 class="code-label">BASH<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
+</h3>
+<pre class="sourceCode bash" tabindex="0"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" tabindex="-1" aria-label="code-block-7-1"></a><span class="co"># 1. Inspect untracked and modified files</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1" aria-label="code-block-7-2"></a><span class="fu">git</span> status</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1" aria-label="code-block-7-3"></a></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1" aria-label="code-block-7-4"></a><span class="co"># 2. Stage README.md and .gitignore for the next snapshot</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1" aria-label="code-block-7-5"></a><span class="fu">git</span> add README.md .gitignore</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1" aria-label="code-block-7-6"></a></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1" aria-label="code-block-7-7"></a><span class="co"># 3. Record a permanent commit snapshot with a clear message</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1" aria-label="code-block-7-8"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Initialize workshop project structure"</span></span></code></pre>
+</div>
+</div>
+<div class="section level3">
+<h3 id="connect-to-github-and-pushpull-remote-changes">2. Connect to GitHub and push/pull remote changes<a class="anchor" aria-label="anchor" href="#connect-to-github-and-pushpull-remote-changes"></a></h3>
+<p>Because Positron is built on the Visual Studio Code foundation, its
+built-in <strong>Source Control</strong> view and GitHub authentication
+follow the exact workflow in the <a href="https://code.visualstudio.com/docs/sourcecontrol/quickstart#_pushing-and-pulling-remote-changes" class="external-link">VS
+Code Source Control Quickstart: Pushing and pulling remote
+changes</a>.</p>
+<div class="section level4">
+<h4 id="publishing-your-repository-to-github">Publishing your repository to GitHub<a class="anchor" aria-label="anchor" href="#publishing-your-repository-to-github"></a></h4>
+<ol style="list-style-type: decimal"><li>Click the <strong>Source Control</strong> icon in Positron’s left
+Activity Bar (the branching icon, or press <kbd>Ctrl</kbd> +
+<kbd>Shift</kbd> + <kbd>G</kbd> on Windows/Linux / <kbd>Cmd</kbd> +
+<kbd>Shift</kbd> + <kbd>G</kbd> on macOS).</li>
+<li>Click <strong>Publish Branch</strong> (or open the Command Palette
+with <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>
+and select <strong><code>Publish to GitHub</code></strong>).</li>
+<li>When prompted to sign in to GitHub, click <strong>Allow</strong>,
+authorize Positron in your web browser, and return to Positron.</li>
+<li>Choose <strong>Publish to GitHub private repository</strong> (or
+<strong>public repository</strong> if you want it publicly visible) for
+<code>intro-to-bayes-workshop</code>.</li>
+</ol><p>Positron automatically creates the repository under your GitHub
+account, links it as your remote (<code>origin</code>), sets up upstream
+tracking for <code>main</code>, and pushes your initial commit!</p>
+<p><em>(Prefer linking a repository you already created on github.com
+from the Terminal? You can run
+<code>git remote add origin https://github.com/&lt;your-username&gt;/intro-to-bayes-workshop.git</code>
+followed by <code>git push -u origin main</code>.)</em></p>
+</div>
+<div class="section level4">
+<h4 id="pushing-and-pulling-remote-changes">Pushing and pulling remote changes<a class="anchor" aria-label="anchor" href="#pushing-and-pulling-remote-changes"></a></h4>
+<p>Once your local project is connected to GitHub, commits you make stay
+on your laptop until you push them. Following the <a href="https://code.visualstudio.com/docs/sourcecontrol/quickstart#_pushing-and-pulling-remote-changes" class="external-link">Pushing
+and pulling remote changes guide</a>, you can synchronize using either
+Positron’s <strong>Source Control</strong> interface or the
+<strong>Terminal</strong>:</p>
+<ul><li>
+<strong>Staging and committing new edits</strong>: After saving a
+file, you can either run <code>git add &lt;file&gt;</code> and
+<code>git commit -m "Message"</code> in the <strong>Terminal</strong>,
+or open the <strong>Source Control</strong> view, click
+<strong><code>+</code></strong> (<em>Stage Changes</em>) next to the
+file, type a commit message at the top, and click
+<strong>Commit</strong>.</li>
+<li>
+<strong>Push</strong> (<em>upload local commits to GitHub</em>): In
+the <strong>Source Control</strong> view, open <strong>More Actions
+(<code>...</code>) &gt; Push</strong>—or run <code>git push</code> in
+the <strong>Terminal</strong>.</li>
+<li>
+<strong>Pull</strong> (<em>download and integrate remote commits
+from GitHub</em>): Open <strong>More Actions (<code>...</code>) &gt;
+Pull</strong>—or run <code>git pull</code> in the
+<strong>Terminal</strong> (<code>Fetch</code> checks for remote updates
+without modifying your local files).</li>
+<li>
+<strong>Sync Changes</strong> (<em>pull then push in one
+click</em>): Click the <strong>Sync Changes</strong> button in the
+<strong>Source Control</strong> view (or the branch sync indicator
+showing incoming <code>↓</code> and outgoing <code>↑</code> commit
+counts in Positron’s bottom-left Status Bar) to pull any remote updates
+from GitHub and push your local commits in one step!</li>
+</ul></div>
+</div>
 </section><section><h2 class="section-heading" id="interacting-with-r-in-positron">Interacting with R in Positron<a class="anchor" aria-label="anchor" href="#interacting-with-r-in-positron"></a></h2>
-<hr class="half-width"><p>There are two ways to run R commands in Positron:</p>
+<hr class="half-width"><p>Now switch Positron’s bottom panel back from
+<strong>Terminal</strong> to the <strong>Console</strong> tab so you see
+R’s <code>&gt;</code> prompt. There are two ways to run R commands in
+Positron:</p>
 <ol style="list-style-type: decimal"><li>
 <strong>Directly in the Console</strong> (bottom panel): Great for
 quick one-off checks (like <code>?mean</code>, <code>getwd()</code>, or
@@ -681,7 +854,7 @@ layout. Which folders appear in the output?</p>
 </button>
 <div id="collapseSolution1" class="accordion-collapse collapse" data-bs-parent="#accordionSolution1" aria-labelledby="headingSolution1">
 <div class="accordion-body">
-<div class="codewrapper sourceCode" id="cb4">
+<div class="codewrapper sourceCode" id="cb8">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -690,7 +863,10 @@ layout. Which folders appear in the output?</p>
 </div>
 <p><code>getwd()</code> should end in
 <code>intro-to-bayes-workshop</code>, and
-<code>list.dirs(recursive = TRUE)</code> should list:</p>
+<code>list.dirs(recursive = TRUE)</code> should list your project
+folders (along with <code>.git</code> entries if <code>all.files</code>
+is enabled, though <code>list.dirs()</code> hides dot-folders like
+<code>.git</code> by default):</p>
 <pre class="text"><code>[1] "."                 "./data"            "./outputs"
 [4] "./outputs/data"    "./outputs/figures" "./reports"
 [7] "./scripts"</code></pre>
@@ -700,21 +876,20 @@ layout. Which folders appear in the output?</p>
 </div>
 </div>
 </div>
-<div id="exercise-2-scripts-data-explorer-plots-and-saving-to-outputs" class="callout challenge">
+<div id="exercise-2-scripts-data-explorer-plots-and-syncing-with-github" class="callout challenge">
 <div class="callout-square">
 <i class="callout-icon" data-feather="zap"></i>
 </div>
 <span class="callout-header">Challenge</span>
-<div id="exercise-2-scripts-data-explorer-plots-and-saving-to-outputs" class="callout-inner">
+<div id="exercise-2-scripts-data-explorer-plots-and-syncing-with-github" class="callout-inner">
 <h3 class="callout-title">Exercise 2: Scripts, Data Explorer, Plots, and
-Saving to <code>outputs/</code>
-</h3>
+Syncing with GitHub</h3>
 <div class="callout-content">
 <p>Type (or paste) the following R code into your
 <strong><code>scripts/01_positron_tour.R</code></strong> file and
 execute it line by line with <kbd>Ctrl</kbd> + <kbd>Enter</kbd> /
 <kbd>Cmd</kbd> + <kbd>Return</kbd>:</p>
-<div class="codewrapper sourceCode" id="cb6">
+<div class="codewrapper sourceCode" id="cb10">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -739,7 +914,7 @@ execute it line by line with <kbd>Ctrl</kbd> + <kbd>Enter</kbd> /
 5    5 0.717
 6    6 0.382</code></pre>
 </div>
-<div class="codewrapper sourceCode" id="cb8">
+<div class="codewrapper sourceCode" id="cb12">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -757,7 +932,7 @@ execute it line by line with <kbd>Ctrl</kbd> + <kbd>Enter</kbd> /
 </div>
 <figure><img src="../fig/01-intro-to-positron-rendered-ex2-positron-workflow-1.png" alt="Scatter plot of 25 draws from a Beta(7, 3) distribution clustered around the theoretical mean of 0.70." style="display: block; margin: auto;" class="figure mx-auto d-block"></figure><p>Now save the generated table into <code>outputs/data/</code> from
 your script:</p>
-<div class="codewrapper sourceCode" id="cb9">
+<div class="codewrapper sourceCode" id="cb13">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -770,7 +945,14 @@ Click the <code>theta</code> column header to sort descending—what is
 the largest sampled value?</li>
 <li>Expand <code>outputs/data/</code> in Positron’s
 <strong>Explorer</strong> sidebar (left) to verify
-<code>beta_preview.csv</code> was saved in the right place!</li>
+<code>beta_preview.csv</code> was saved in the right place.</li>
+<li>Save <code>scripts/01_positron_tour.R</code>, then commit and push
+your new script (and generated CSV) to GitHub using either Positron’s
+<strong>Terminal</strong> (<code>git add</code>,
+<code>git commit</code>, <code>git push</code>) or the <strong>Source
+Control</strong> view (<strong>Commit</strong> <span class="math inline">\(\rightarrow\)</span> <strong>Sync
+Changes</strong>). Refresh your repository page on
+<code>github.com</code> to confirm your files appear online!</li>
 </ol></div>
 </div>
 </div>
@@ -781,7 +963,7 @@ the largest sampled value?</li>
 </button>
 <div id="collapseSolution2" class="accordion-collapse collapse" data-bs-parent="#accordionSolution2" aria-labelledby="headingSolution2">
 <div class="accordion-body">
-<div class="codewrapper sourceCode" id="cb10">
+<div class="codewrapper sourceCode" id="cb14">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -802,8 +984,23 @@ draws clustered around the <span class="math inline">\(\text{Beta}(7,
 3)\)</span> theoretical mean of <span class="math inline">\(7 / (7 + 3)
 = 0.70\)</span>, and <code>outputs/data/beta_preview.csv</code> appears
 cleanly inside <code>outputs/data/</code> while leaving
-<code>data/</code> untouched!</li>
-</ol></div>
+<code>data/</code> untouched.</li>
+<li>In Positron’s <strong>Terminal</strong> (or via <strong>Source
+Control</strong> + <strong>Sync Changes</strong>):</li>
+</ol><div class="codewrapper sourceCode" id="cb16">
+<h3 class="code-label">BASH<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
+</h3>
+<pre class="sourceCode bash" tabindex="0"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" tabindex="-1" aria-label="code-block-16-1"></a><span class="fu">git</span> status</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1" aria-label="code-block-16-2"></a><span class="fu">git</span> add scripts/01_positron_tour.R outputs/data/beta_preview.csv</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1" aria-label="code-block-16-3"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Add first Positron tour script and Beta preview output"</span></span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1" aria-label="code-block-16-4"></a><span class="fu">git</span> push</span></code></pre>
+</div>
+<p>Refreshing
+<code>github.com/&lt;your-username&gt;/intro-to-bayes-workshop</code>
+shows both <code>scripts/01_positron_tour.R</code> and
+<code>outputs/data/beta_preview.csv</code> backed up in your remote
+repository!</p>
+</div>
 </div>
 </div>
 </div>
@@ -824,13 +1021,17 @@ working directory automatically—no <code>.Rproj</code> files or
 <strong><code>outputs/</code></strong> (<code>outputs/data/</code> and
 <code>outputs/figures/</code>), and
 <strong><code>reports/</code></strong>.</li>
+<li>Use Positron’s <strong>Terminal</strong> tab (<code>git init</code>,
+<code>git status</code>, <code>git add</code>, <code>git commit</code>,
+<code>git push</code> / <code>git pull</code>) and <strong>Source
+Control</strong> view (<strong>Publish to GitHub</strong> and
+<strong>Sync Changes</strong>) to version-control your project and back
+it up on GitHub.</li>
 <li>Run code from saved <code>.R</code> scripts using <kbd>Ctrl</kbd> +
 <kbd>Enter</kbd> (Windows/Linux) or <kbd>Cmd</kbd> + <kbd>Return</kbd>
-(macOS) for reproducible analyses.</li>
-<li>Use Positron’s <strong>Variables</strong> pane, interactive
-<strong>Data Explorer</strong>, <strong>Plots</strong> pane, and
-<strong>Help</strong> pane (<code>?function</code>) to inspect your R
-objects and outputs as you work.</li>
+(macOS), and inspect objects using Positron’s <strong>Variables</strong>
+pane, <strong>Data Explorer</strong>, <strong>Plots</strong> pane, and
+<strong>Help</strong> pane.</li>
 </ul></div>
 </div>
 </div>
