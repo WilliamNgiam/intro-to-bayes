@@ -549,7 +549,7 @@ Bayes factor type: BFindepSample, JZS
 
 ## Why JAGS? Building custom Bayesian models
 
-`ttestBF()` from the **`BayesFactor`** package, which allowed us to run a Bayesian *t*-test in a single line of R code using a built-in Cauchy prior. Pre-packaged functions are fast and convenient, but as your research questions grow richer, you will often want to **write your own statistical model**—choosing custom priors on each parameter, modeling non-normal outcomes, or extending to hierarchical (multilevel) designs common in psychology.
+`ttestBF()` comes from the **`BayesFactor`** package, which allowed us to run a Bayesian *t*-test in a single line of R code using a built-in Cauchy prior. Pre-packaged functions are fast and convenient, but as your research questions grow richer, you will often want to **write your own statistical model**—choosing custom priors on each parameter, modeling non-normal outcomes, or extending to hierarchical (multilevel) designs common in psychology.
 
 **JAGS** (*Just Another Gibbs Sampler*) is a probabilistic programming language designed specifically for this purpose:
 
@@ -576,7 +576,7 @@ We will use JAGS to take an alternative approach to the Bayesian t-test. Notice 
 1. Both groups are assumed to share **one common standard deviation** ($\sigma_1 = \sigma_2 = \sigma$).
 2. Observations within each group are assumed to follow a **strictly Normal distribution**, which makes mean and SD estimates sensitive to extreme outliers.
 
-In a landmark paper, John Kruschke (2013) introduced **BEST** (*Bayesian Estimation Supersedes the t-Test*)—popularized interactively in Rasmus Bååth's web app [**BEST Online**](https://www.sumsar.net/best_online/). Instead of testing a point-null hypothesis, BEST treats two-group comparison purely as a **rich parameter estimation problem**:
+In a [landmark paper](https://doi.org/10.1037/a0029146), John Kruschke (2013) introduced **BEST** (*Bayesian Estimation Supersedes the t-Test*)—popularized interactively in Rasmus Bååth's web app [**BEST Online**](https://www.sumsar.net/best_online/). Instead of testing a point-null hypothesis, BEST treats two-group comparison purely as a **rich parameter estimation problem**:
 
 - Group 1 (`reread`) and Group 2 (`retrieval`) each get **their own population mean** ($\mu_1, \mu_2$) *and* **their own population standard deviation** ($\sigma_1, \sigma_2$).
 - Instead of a Normal distribution, observations are modeled with a heavy-tailed **Student-*t* likelihood** whose degrees-of-freedom ("normality") parameter $\nu$ is estimated directly from the data.
@@ -630,7 +630,9 @@ Let's fit Kruschke's BEST model to our `memory_study` dataset and draw `15,000` 
 
 ``` r
 library(rjags)
+library(coda)
 
+# 1. Load in the data as a list
 best_data <- list(
   y      = memory_study$recall_score,
   g      = as.numeric(memory_study$condition), # 1 = reread, 2 = retrieval
@@ -639,6 +641,7 @@ best_data <- list(
   sd_y   = sd(memory_study$recall_score)
 )
 
+# 2. Set up the model text / usually saved as a .txt file
 best_model_string <- "
 model {
   # Student-t likelihood with group-specific mean and precision
@@ -663,14 +666,16 @@ model {
 }
 "
 
+# 3. Run the MCMC
 set.seed(202)
-best_conn <- textConnection(best_model_string)
+best_conn <- textConnection(best_model_string) 
 best_mod <- jags.model(best_conn, data = best_data, n.chains = 3, n.adapt = 1000, quiet = TRUE)
 close(best_conn)
 
 # Burn-in
 update(best_mod, n.iter = 2000)
 
+# 4. Draw posterior samples from MCMC chains
 # Draw posterior samples for group means, group SDs, and normality nu
 best_samples <- coda.samples(
   best_mod,
@@ -688,13 +693,13 @@ head(best_mat)
 ```
 
 ``` output
-        mu[1]    mu[2]       nu  sigma[1]  sigma[2]
-[1,] 61.18414 72.97634 48.08447 13.206360 11.122661
-[2,] 62.46634 73.26562 50.93943 13.727621 12.260439
-[3,] 65.44812 74.01304 49.94532 14.406636  9.132924
-[4,] 65.27005 76.58774 22.94798  8.766174 11.178952
-[5,] 64.61347 71.11509 27.22129 10.848586 11.925449
-[6,] 62.98729 70.88989 15.23562 10.027353 11.199055
+        mu[1]    mu[2]        nu  sigma[1]  sigma[2]
+[1,] 66.28511 71.11121 11.887758 11.374380 10.520974
+[2,] 64.14753 66.86127 13.322274 11.767284 10.813089
+[3,] 62.63961 67.43564 13.791772  8.833514 11.719501
+[4,] 64.96026 70.06916  3.273003 10.418490  8.127642
+[5,] 62.12935 75.66106 19.494193  6.428343 11.313701
+[6,] 65.40420 77.50085 29.394839  6.662718 13.333219
 ```
 
 Each row of `best_mat` is one jointly plausible set of population parameters for the `reread` (`[1]`) and `retrieval` (`[2]`) groups! Let's add columns for the difference in means, difference in SDs, and standardized effect size, and print a clean summary table of posterior means, posterior SDs, and 95% credible intervals:
@@ -730,14 +735,14 @@ round(best_summary, 2)
 
 ``` output
                Mean    SD  2.5% Median  97.5%
-mu_reread     63.95  2.14 59.72  63.94  68.26
-mu_retrieval  73.16  2.40 68.44  73.16  77.94
-sd_reread     10.13  1.70  7.39   9.93  14.05
-sd_retrieval  11.30  1.88  8.20  11.10  15.56
-nu            38.47 30.62  5.60  30.01 117.27
-diff_means     9.21  3.21  2.87   9.20  15.53
-diff_sds       1.17  2.50 -3.71   1.12   6.27
-effect_size_d  0.86  0.31  0.26   0.86   1.48
+mu_reread     63.94  2.13 59.73  63.92  68.09
+mu_retrieval  73.17  2.34 68.47  73.18  77.79
+sd_reread     10.13  1.70  7.39   9.94  13.94
+sd_retrieval  11.26  1.83  8.27  11.06  15.43
+nu            38.84 30.57  5.91  30.13 119.27
+diff_means     9.24  3.17  2.99   9.27  15.44
+diff_sds       1.13  2.46 -3.71   1.10   6.08
+effect_size_d  0.87  0.31  0.26   0.87   1.47
 ```
 
 Look at how informative these parameter estimates are for `memory_study`:
@@ -888,7 +893,7 @@ round(apply(out_mat, 2, median), 2)
 
 ``` output
    mu[1]    mu[2]       nu sigma[1] sigma[2] 
-   64.95    72.34     4.30    10.12    11.73 
+   64.92    72.39     4.28    10.07    11.75 
 ```
 
 ``` r
@@ -896,7 +901,7 @@ mean((out_mat[, "mu[2]"] - out_mat[, "mu[1]"]) > 0)
 ```
 
 ``` output
-[1] 0.9720667
+[1] 0.9712667
 ```
 
 - **Classical *t*-test**: The two outliers inflate the sample SDs from `~10–11` up to `14.3` and `17.1`, pull the sample means toward each other (`66.6` vs `70.7`), and wipe out statistical significance ($t = -0.92, p = .365$).
