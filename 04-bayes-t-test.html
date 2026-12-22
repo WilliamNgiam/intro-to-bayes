@@ -1158,7 +1158,7 @@ better.</li>
 </div>
 </div>
 </section><section><h2 class="section-heading" id="why-jags-building-custom-bayesian-models">Why JAGS? Building custom Bayesian models<a class="anchor" aria-label="anchor" href="#why-jags-building-custom-bayesian-models"></a></h2>
-<hr class="half-width"><p><code>ttestBF()</code> from the
+<hr class="half-width"><p><code>ttestBF()</code> comes from the
 <strong><code>BayesFactor</code></strong> package, which allowed us to
 run a Bayesian <em>t</em>-test in a single line of R code using a
 built-in Cauchy prior. Pre-packaged functions are fast and convenient,
@@ -1205,9 +1205,10 @@ deviation</strong> (<span class="math inline">\(\sigma_1 = \sigma_2 =
 <li>Observations within each group are assumed to follow a
 <strong>strictly Normal distribution</strong>, which makes mean and SD
 estimates sensitive to extreme outliers.</li>
-</ol><p>In a landmark paper, John Kruschke (2013) introduced
-<strong>BEST</strong> (<em>Bayesian Estimation Supersedes the
-t-Test</em>)—popularized interactively in Rasmus Bååth’s web app <a href="https://www.sumsar.net/best_online/" class="external-link"><strong>BEST
+</ol><p>In a <a href="https://doi.org/10.1037/a0029146" class="external-link">landmark paper</a>,
+John Kruschke (2013) introduced <strong>BEST</strong> (<em>Bayesian
+Estimation Supersedes the t-Test</em>)—popularized interactively in
+Rasmus Bååth’s web app <a href="https://www.sumsar.net/best_online/" class="external-link"><strong>BEST
 Online</strong></a>. Instead of testing a point-null hypothesis, BEST
 treats two-group comparison purely as a <strong>rich parameter
 estimation problem</strong>:</p>
@@ -1312,7 +1313,9 @@ iterations after burn-in) for <code>mu[1]</code>, <code>mu[2]</code>,
 </h3>
 <pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">library</span><span class="op">(</span><span class="va">rjags</span><span class="op">)</span></span>
+<span><span class="kw">library</span><span class="op">(</span><span class="va">coda</span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># 1. Load in the data as a list</span></span>
 <span><span class="va">best_data</span> <span class="op">&lt;-</span> <span class="fu">list</span><span class="op">(</span></span>
 <span>  y      <span class="op">=</span> <span class="va">memory_study</span><span class="op">$</span><span class="va">recall_score</span>,</span>
 <span>  g      <span class="op">=</span> <span class="fu">as.numeric</span><span class="op">(</span><span class="va">memory_study</span><span class="op">$</span><span class="va">condition</span><span class="op">)</span>, <span class="co"># 1 = reread, 2 = retrieval</span></span>
@@ -1321,6 +1324,7 @@ iterations after burn-in) for <code>mu[1]</code>, <code>mu[2]</code>,
 <span>  sd_y   <span class="op">=</span> <span class="fu">sd</span><span class="op">(</span><span class="va">memory_study</span><span class="op">$</span><span class="va">recall_score</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># 2. Set up the model text / usually saved as a .txt file</span></span>
 <span><span class="va">best_model_string</span> <span class="op">&lt;-</span> <span class="st">"</span></span>
 <span><span class="st">model {</span></span>
 <span><span class="st">  # Student-t likelihood with group-specific mean and precision</span></span>
@@ -1345,14 +1349,16 @@ iterations after burn-in) for <code>mu[1]</code>, <code>mu[2]</code>,
 <span><span class="st">}</span></span>
 <span><span class="st">"</span></span>
 <span></span>
+<span><span class="co"># 3. Run the MCMC</span></span>
 <span><span class="fu">set.seed</span><span class="op">(</span><span class="fl">202</span><span class="op">)</span></span>
-<span><span class="va">best_conn</span> <span class="op">&lt;-</span> <span class="fu">textConnection</span><span class="op">(</span><span class="va">best_model_string</span><span class="op">)</span></span>
+<span><span class="va">best_conn</span> <span class="op">&lt;-</span> <span class="fu">textConnection</span><span class="op">(</span><span class="va">best_model_string</span><span class="op">)</span> </span>
 <span><span class="va">best_mod</span> <span class="op">&lt;-</span> <span class="fu">jags.model</span><span class="op">(</span><span class="va">best_conn</span>, data <span class="op">=</span> <span class="va">best_data</span>, n.chains <span class="op">=</span> <span class="fl">3</span>, n.adapt <span class="op">=</span> <span class="fl">1000</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu">close</span><span class="op">(</span><span class="va">best_conn</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Burn-in</span></span>
 <span><span class="fu">update</span><span class="op">(</span><span class="va">best_mod</span>, n.iter <span class="op">=</span> <span class="fl">2000</span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># 4. Draw posterior samples from MCMC chains</span></span>
 <span><span class="co"># Draw posterior samples for group means, group SDs, and normality nu</span></span>
 <span><span class="va">best_samples</span> <span class="op">&lt;-</span> <span class="fu">coda.samples</span><span class="op">(</span></span>
 <span>  <span class="va">best_mod</span>,</span>
@@ -1374,13 +1380,13 @@ deviation (<code>sigma[1]</code>, <code>sigma[2]</code>):</p>
 <div class="codewrapper">
 <h3 class="code-label">OUTPUT<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
-<pre class="output" tabindex="0"><code>        mu[1]    mu[2]       nu  sigma[1]  sigma[2]
-[1,] 61.18414 72.97634 48.08447 13.206360 11.122661
-[2,] 62.46634 73.26562 50.93943 13.727621 12.260439
-[3,] 65.44812 74.01304 49.94532 14.406636  9.132924
-[4,] 65.27005 76.58774 22.94798  8.766174 11.178952
-[5,] 64.61347 71.11509 27.22129 10.848586 11.925449
-[6,] 62.98729 70.88989 15.23562 10.027353 11.199055</code></pre>
+<pre class="output" tabindex="0"><code>        mu[1]    mu[2]        nu  sigma[1]  sigma[2]
+[1,] 66.28511 71.11121 11.887758 11.374380 10.520974
+[2,] 64.14753 66.86127 13.322274 11.767284 10.813089
+[3,] 62.63961 67.43564 13.791772  8.833514 11.719501
+[4,] 64.96026 70.06916  3.273003 10.418490  8.127642
+[5,] 62.12935 75.66106 19.494193  6.428343 11.313701
+[6,] 65.40420 77.50085 29.394839  6.662718 13.333219</code></pre>
 </div>
 <p>Each row of <code>best_mat</code> is one jointly plausible set of
 population parameters for the <code>reread</code> (<code>[1]</code>) and
@@ -1422,14 +1428,14 @@ and 95% credible intervals:</p>
 <h3 class="code-label">OUTPUT<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="output" tabindex="0"><code>               Mean    SD  2.5% Median  97.5%
-mu_reread     63.95  2.14 59.72  63.94  68.26
-mu_retrieval  73.16  2.40 68.44  73.16  77.94
-sd_reread     10.13  1.70  7.39   9.93  14.05
-sd_retrieval  11.30  1.88  8.20  11.10  15.56
-nu            38.47 30.62  5.60  30.01 117.27
-diff_means     9.21  3.21  2.87   9.20  15.53
-diff_sds       1.17  2.50 -3.71   1.12   6.27
-effect_size_d  0.86  0.31  0.26   0.86   1.48</code></pre>
+mu_reread     63.94  2.13 59.73  63.92  68.09
+mu_retrieval  73.17  2.34 68.47  73.18  77.79
+sd_reread     10.13  1.70  7.39   9.94  13.94
+sd_retrieval  11.26  1.83  8.27  11.06  15.43
+nu            38.84 30.57  5.91  30.13 119.27
+diff_means     9.24  3.17  2.99   9.27  15.44
+diff_sds       1.13  2.46 -3.71   1.10   6.08
+effect_size_d  0.87  0.31  0.26   0.87   1.47</code></pre>
 </div>
 <p>Look at how informative these parameter estimates are for
 <code>memory_study</code>:</p>
@@ -1635,7 +1641,7 @@ sample estimates:
 <h3 class="code-label">OUTPUT<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="output" tabindex="0"><code>   mu[1]    mu[2]       nu sigma[1] sigma[2]
-   64.95    72.34     4.30    10.12    11.73 </code></pre>
+   64.92    72.39     4.28    10.07    11.75 </code></pre>
 </div>
 <div class="codewrapper sourceCode" id="cb53">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
@@ -1646,7 +1652,7 @@ sample estimates:
 <div class="codewrapper">
 <h3 class="code-label">OUTPUT<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
-<pre class="output" tabindex="0"><code>[1] 0.9720667</code></pre>
+<pre class="output" tabindex="0"><code>[1] 0.9712667</code></pre>
 </div>
 <ul><li>
 <strong>Classical <em>t</em>-test</strong>: The two outliers inflate
