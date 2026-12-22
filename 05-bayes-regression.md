@@ -32,26 +32,7 @@ source: Rmd
 
 ::::::::::::::::::::::::::::::::::::::::::::::::::
 
-## Why JAGS? Building custom Bayesian models
-
-In the previous episode, `ttestBF()` from **`BayesFactor`** allowed us to run a Bayesian *t*-test in a single line of R code using a built-in Cauchy prior. Pre-packaged functions are fast and convenient, but as your research questions grow richer, you will often want to **write your own statistical model**—choosing custom priors on each parameter, modeling non-normal outcomes, or extending to hierarchical (multilevel) designs common in psychology.
-
-**JAGS** (*Just Another Gibbs Sampler*) is a probabilistic programming language designed specifically for this purpose:
-
-1. You write down the generative model—how the data arise from parameters (**likelihood**) and what values of those parameters are plausible beforehand (**priors**).
-2. Using the **`rjags`** package in R, JAGS compiles your model and uses **Markov chain Monte Carlo (MCMC)** sampling to approximate the joint posterior distribution of every parameter.
-
-### Prerequisites in Positron
-
-To use JAGS from R in Positron, two components must be installed on your computer:
-
-1. **The standalone JAGS program** ([JAGS download page on SourceForge](https://mcmc-jags.sourceforge.io/), or `brew install jags` via Homebrew on macOS / `sudo apt install jags` on Ubuntu).
-2. **The `rjags` and `coda` R packages**, installed once in Positron's **Console** pane:
-
-
-``` r
-install.packages(c("rjags", "coda"))
-```
+## Conducting Bayesian linear regression in JAGS
 
 Open your `intro-to-bayes-workshop` folder in Positron, create a new R script (`File > New File... > R File`), save it as `scripts/05_bayes_regression.R`, and load **`rjags`** (which automatically loads **`coda`** as well):
 
@@ -295,7 +276,7 @@ effectiveSize(samples)
 
 ``` output
     beta0     beta1     sigma 
-13710.193 14570.535  7807.413 
+15187.051 15000.000  7721.773 
 ```
 
 ## Interpreting the posterior and plotting uncertainty
@@ -318,16 +299,16 @@ Sample size per chain = 5000
    plus standard error of the mean:
 
         Mean     SD Naive SE Time-series SE
-beta0 73.218 0.9090 0.007422       0.007839
-beta1  3.272 0.8478 0.006923       0.007053
-sigma  6.111 0.6955 0.005679       0.007897
+beta0 73.207 0.9137 0.007460       0.007414
+beta1  3.280 0.8521 0.006958       0.006957
+sigma  6.112 0.6838 0.005583       0.007789
 
 2. Quantiles for each variable:
 
         2.5%    25%    50%    75%  97.5%
-beta0 71.435 72.620 73.210 73.824 75.018
-beta1  1.631  2.708  3.277  3.832  4.945
-sigma  4.938  5.618  6.041  6.532  7.638
+beta0 71.395 72.606 73.214 73.825 74.992
+beta1  1.599  2.712  3.272  3.849  4.968
+sigma  4.951  5.622  6.054  6.525  7.620
 ```
 
 With our simulated dataset, you will see posterior estimates very close to:
@@ -363,12 +344,12 @@ head(post_mat)
 
 ``` output
         beta0    beta1    sigma
-[1,] 74.34825 3.248669 5.774227
-[2,] 73.21251 2.991441 6.269513
-[3,] 71.60451 3.809309 4.877097
-[4,] 74.61689 2.717365 6.153495
-[5,] 74.01693 3.650831 6.342626
-[6,] 73.73555 2.505569 6.775933
+[1,] 72.56779 3.273479 6.590853
+[2,] 72.59741 4.611892 6.967076
+[3,] 70.39599 3.565354 7.216519
+[4,] 74.20376 3.204609 7.316069
+[5,] 73.35055 3.645882 7.465778
+[6,] 72.82417 2.042567 7.099902
 ```
 
 ``` r
@@ -377,7 +358,7 @@ mean(post_mat[, "beta1"] > 0)
 ```
 
 ``` output
-[1] 0.9999333
+[1] 0.9998667
 ```
 
 ``` r
@@ -386,7 +367,7 @@ mean(post_mat[, "beta1"] > 2)
 ```
 
 ``` output
-[1] 0.9353333
+[1] 0.9336
 ```
 
 Around **93.6%** of posterior draws satisfy $\beta_1 > 2$, giving a direct probability statement about practical effect magnitude that a frequentist *p*-value cannot provide.
@@ -490,12 +471,12 @@ Sample size per chain = 5000
    plus standard error of the mean:
 
           Mean             SD       Naive SE Time-series SE 
-     0.0352553      0.0995752      0.0008130      0.0008129 
+     0.0347405      0.1000913      0.0008172      0.0008170 
 
 2. Quantiles for each variable:
 
     2.5%      25%      50%      75%    97.5% 
--0.15962 -0.03107  0.03513  0.10211  0.22967 
+-0.16259 -0.03174  0.03580  0.10210  0.23070 
 ```
 
 The posterior mean for `beta1` collapses from $\approx 3.28$ (`[1.60, 4.97]`) down to $\approx 0.04$ (`[-0.16, 0.23]`), completely overwhelming the data! Always double-check that normal precisions in JAGS use $\tau = 1 / \sigma^2$ (e.g., `1.0E-4` for $\text{SD} = 100$, or `1 / pow(100, 2)`).
@@ -588,18 +569,18 @@ Sample size per chain = 5000
    plus standard error of the mean:
 
         Mean     SD Naive SE Time-series SE
-beta0 73.208 0.7402 0.006044       0.005921
-beta1  3.235 0.6892 0.005628       0.005628
-beta2 -1.936 0.4075 0.003327       0.003303
-sigma  4.926 0.5491 0.004484       0.006261
+beta0 73.223 0.7327 0.005983       0.005983
+beta1  3.229 0.6847 0.005590       0.005591
+beta2 -1.935 0.4088 0.003338       0.003340
+sigma  4.922 0.5529 0.004514       0.006208
 
 2. Quantiles for each variable:
 
         2.5%    25%    50%    75%  97.5%
-beta0 71.762 72.716 73.202 73.698 74.690
-beta1  1.863  2.777  3.242  3.690  4.582
-beta2 -2.737 -2.211 -1.932 -1.662 -1.142
-sigma  4.007  4.540  4.871  5.259  6.151
+beta0 71.782 72.735 73.224 73.711 74.661
+beta1  1.853  2.775  3.239  3.678  4.577
+beta2 -2.742 -2.205 -1.930 -1.663 -1.146
+sigma  3.981  4.533  4.876  5.266  6.113
 ```
 
 ``` r

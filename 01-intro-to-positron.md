@@ -147,7 +147,7 @@ Now that our project folder is structured, let's put it under **version control*
 ## Before starting: Check Git and your GitHub account
 
 - Make sure you have a free account on [github.com](https://github.com/) and **Git** installed on your computer (pre-installed or available via Xcode Command Line Tools on macOS, `apt` on Linux, or [git-scm.com](https://git-scm.com/) on Windows).
-- Notice the two tabs side by side in Positron's bottom panel: **Console** runs **R** commands (`>` prompt), whereas **Terminal** runs system shell commands like **`git`**. Switch to the **Terminal** tab (<kbd>Ctrl</kbd> + <kbd>`</kbd>) whenever running `git` commands!
+- Notice the two tabs side by side in Positron's bottom panel: **Console** runs **R** commands (`>` prompt), whereas **Terminal** runs system shell commands like **`git`**. Switch to the **Terminal** tab (<kbd>Ctrl</kbd> + <kbd>&#96;</kbd>) whenever running `git` commands!
 
 ::::::::::::::::::::::::::::::::::::::::::::::::::
 

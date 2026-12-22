@@ -547,9 +547,31 @@ Bayes factor type: BFindepSample, JZS
 
 ::::::::::::::::::::::::::::::::::::::::::::::::::
 
+## Why JAGS? Building custom Bayesian models
+
+`ttestBF()` from the **`BayesFactor`** package, which allowed us to run a Bayesian *t*-test in a single line of R code using a built-in Cauchy prior. Pre-packaged functions are fast and convenient, but as your research questions grow richer, you will often want to **write your own statistical model**—choosing custom priors on each parameter, modeling non-normal outcomes, or extending to hierarchical (multilevel) designs common in psychology.
+
+**JAGS** (*Just Another Gibbs Sampler*) is a probabilistic programming language designed specifically for this purpose:
+
+1. You write down the generative model—how the data arise from parameters (**likelihood**) and what values of those parameters are plausible beforehand (**priors**).
+2. Using the **`rjags`** package in R, JAGS compiles your model and uses **Markov chain Monte Carlo (MCMC)** sampling to approximate the joint posterior distribution of every parameter.
+
+### Prerequisites in Positron
+
+To use JAGS from R in Positron, two components must be installed on your computer:
+
+1. **The standalone JAGS program** ([JAGS download page on SourceForge](https://mcmc-jags.sourceforge.io/), or `brew install jags` via Homebrew on macOS / `sudo apt install jags` on Ubuntu).
+2. **The `rjags` and `coda` R packages**, installed once in Positron's **Console** pane:
+
+
+``` r
+install.packages(c("rjags", "coda"))
+```
+
 ## Bayesian estimation: Kruschke's BEST approach
 
-Notice two strong assumptions baked into the standard JZS *t*-test (`ttestBF()`):
+
+We will use JAGS to take an alternative approach to the Bayesian t-test. Notice two strong assumptions baked into the standard JZS *t*-test (`ttestBF()`):
 
 1. Both groups are assumed to share **one common standard deviation** ($\sigma_1 = \sigma_2 = \sigma$).
 2. Observations within each group are assumed to follow a **strictly Normal distribution**, which makes mean and SD estimates sensitive to extreme outliers.
@@ -666,13 +688,13 @@ head(best_mat)
 ```
 
 ``` output
-        mu[1]    mu[2]        nu  sigma[1]  sigma[2]
-[1,] 63.11463 73.44246 49.782593 10.416306 14.678571
-[2,] 65.42756 69.91149 40.410616 11.066926 14.209406
-[3,] 61.32488 72.67728 53.764190 10.260026 13.082226
-[4,] 60.66189 74.70585  8.555652 11.827766  8.815416
-[5,] 59.66848 71.15528 10.509837  8.066760 18.837106
-[6,] 63.04108 74.19379 10.102370  9.590668  9.419674
+        mu[1]    mu[2]       nu  sigma[1]  sigma[2]
+[1,] 61.18414 72.97634 48.08447 13.206360 11.122661
+[2,] 62.46634 73.26562 50.93943 13.727621 12.260439
+[3,] 65.44812 74.01304 49.94532 14.406636  9.132924
+[4,] 65.27005 76.58774 22.94798  8.766174 11.178952
+[5,] 64.61347 71.11509 27.22129 10.848586 11.925449
+[6,] 62.98729 70.88989 15.23562 10.027353 11.199055
 ```
 
 Each row of `best_mat` is one jointly plausible set of population parameters for the `reread` (`[1]`) and `retrieval` (`[2]`) groups! Let's add columns for the difference in means, difference in SDs, and standardized effect size, and print a clean summary table of posterior means, posterior SDs, and 95% credible intervals:
@@ -708,14 +730,14 @@ round(best_summary, 2)
 
 ``` output
                Mean    SD  2.5% Median  97.5%
-mu_reread     63.91  2.13 59.71  63.93  68.15
-mu_retrieval  73.18  2.37 68.48  73.17  77.99
-sd_reread     10.10  1.68  7.40   9.90  13.92
-sd_retrieval  11.27  1.87  8.23  11.08  15.54
-nu            38.57 29.99  5.73  30.02 118.43
-diff_means     9.27  3.19  2.98   9.26  15.62
-diff_sds       1.18  2.50 -3.75   1.14   6.21
-effect_size_d  0.87  0.31  0.26   0.87   1.48
+mu_reread     63.95  2.14 59.72  63.94  68.26
+mu_retrieval  73.16  2.40 68.44  73.16  77.94
+sd_reread     10.13  1.70  7.39   9.93  14.05
+sd_retrieval  11.30  1.88  8.20  11.10  15.56
+nu            38.47 30.62  5.60  30.01 117.27
+diff_means     9.21  3.21  2.87   9.20  15.53
+diff_sds       1.17  2.50 -3.71   1.12   6.27
+effect_size_d  0.86  0.31  0.26   0.86   1.48
 ```
 
 Look at how informative these parameter estimates are for `memory_study`:
@@ -866,7 +888,7 @@ round(apply(out_mat, 2, median), 2)
 
 ``` output
    mu[1]    mu[2]       nu sigma[1] sigma[2] 
-   64.96    72.31     4.35    10.22    11.77 
+   64.95    72.34     4.30    10.12    11.73 
 ```
 
 ``` r
@@ -874,7 +896,7 @@ mean((out_mat[, "mu[2]"] - out_mat[, "mu[1]"]) > 0)
 ```
 
 ``` output
-[1] 0.9711333
+[1] 0.9720667
 ```
 
 - **Classical *t*-test**: The two outliers inflate the sample SDs from `~10–11` up to `14.3` and `17.1`, pull the sample means toward each other (`66.6` vs `70.7`), and wipe out statistical significance ($t = -0.92, p = .365$).
