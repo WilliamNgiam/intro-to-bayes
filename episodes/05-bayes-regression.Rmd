@@ -32,25 +32,7 @@ source: Rmd
 
 ::::::::::::::::::::::::::::::::::::::::::::::::::
 
-## Why JAGS? Building custom Bayesian models
-
-In the previous episode, `ttestBF()` from **`BayesFactor`** allowed us to run a Bayesian *t*-test in a single line of R code using a built-in Cauchy prior. Pre-packaged functions are fast and convenient, but as your research questions grow richer, you will often want to **write your own statistical model**—choosing custom priors on each parameter, modeling non-normal outcomes, or extending to hierarchical (multilevel) designs common in psychology.
-
-**JAGS** (*Just Another Gibbs Sampler*) is a probabilistic programming language designed specifically for this purpose:
-
-1. You write down the generative model—how the data arise from parameters (**likelihood**) and what values of those parameters are plausible beforehand (**priors**).
-2. Using the **`rjags`** package in R, JAGS compiles your model and uses **Markov chain Monte Carlo (MCMC)** sampling to approximate the joint posterior distribution of every parameter.
-
-### Prerequisites in Positron
-
-To use JAGS from R in Positron, two components must be installed on your computer:
-
-1. **The standalone JAGS program** ([JAGS download page on SourceForge](https://mcmc-jags.sourceforge.io/), or `brew install jags` via Homebrew on macOS / `sudo apt install jags` on Ubuntu).
-2. **The `rjags` and `coda` R packages**, installed once in Positron's **Console** pane:
-
-```{r install-rjags, eval=FALSE}
-install.packages(c("rjags", "coda"))
-```
+## Conducting Bayesian linear regression in JAGS
 
 Open your `intro-to-bayes-workshop` folder in Positron, create a new R script (`File > New File... > R File`), save it as `scripts/05_bayes_regression.R`, and load **`rjags`** (which automatically loads **`coda`** as well):
 
