@@ -263,7 +263,7 @@
 
     <div id="flush-collapsecurrent" class="accordion-collapse collapse show" data-bs-parent="#accordionFlushcurrent">
       <div class="accordion-body">
-        <ul><li><a href="#why-jags-building-custom-bayesian-models">Why JAGS? Building custom Bayesian models</a></li>
+        <ul><li><a href="#conducting-bayesian-linear-regression-in-jags">Conducting Bayesian linear regression in JAGS</a></li>
 <li><a href="#the-bayesian-linear-regression-model">The Bayesian linear regression model</a></li>
 <li><a href="#writing-and-running-the-jags-model">Writing and running the JAGS model</a></li>
 <li><a href="#checking-mcmc-convergence-diagnostics">Checking MCMC convergence diagnostics</a></li>
@@ -400,55 +400,18 @@ regression uncertainty.</li>
 </div>
 </div>
 </div>
-<section><h2 class="section-heading" id="why-jags-building-custom-bayesian-models">Why JAGS? Building custom Bayesian models<a class="anchor" aria-label="anchor" href="#why-jags-building-custom-bayesian-models"></a></h2>
-<hr class="half-width"><p>In the previous episode, <code>ttestBF()</code> from
-<strong><code>BayesFactor</code></strong> allowed us to run a Bayesian
-<em>t</em>-test in a single line of R code using a built-in Cauchy
-prior. Pre-packaged functions are fast and convenient, but as your
-research questions grow richer, you will often want to <strong>write
-your own statistical model</strong>—choosing custom priors on each
-parameter, modeling non-normal outcomes, or extending to hierarchical
-(multilevel) designs common in psychology.</p>
-<p><strong>JAGS</strong> (<em>Just Another Gibbs Sampler</em>) is a
-probabilistic programming language designed specifically for this
-purpose:</p>
-<ol style="list-style-type: decimal"><li>You write down the generative model—how the data arise from
-parameters (<strong>likelihood</strong>) and what values of those
-parameters are plausible beforehand (<strong>priors</strong>).</li>
-<li>Using the <strong><code>rjags</code></strong> package in R, JAGS
-compiles your model and uses <strong>Markov chain Monte Carlo
-(MCMC)</strong> sampling to approximate the joint posterior distribution
-of every parameter.</li>
-</ol><div class="section level3">
-<h3 id="prerequisites-in-positron">Prerequisites in Positron<a class="anchor" aria-label="anchor" href="#prerequisites-in-positron"></a></h3>
-<p>To use JAGS from R in Positron, two components must be installed on
-your computer:</p>
-<ol style="list-style-type: decimal"><li>
-<strong>The standalone JAGS program</strong> (<a href="https://mcmc-jags.sourceforge.io/" class="external-link">JAGS download page on
-SourceForge</a>, or <code>brew install jags</code> via Homebrew on macOS
-/ <code>sudo apt install jags</code> on Ubuntu).</li>
-<li>
-<strong>The <code>rjags</code> and <code>coda</code> R
-packages</strong>, installed once in Positron’s <strong>Console</strong>
-pane:</li>
-</ol><div class="codewrapper sourceCode" id="cb1">
-<h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
-</h3>
-<pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">install.packages</span><span class="op">(</span><span class="fu">c</span><span class="op">(</span><span class="st">"rjags"</span>, <span class="st">"coda"</span><span class="op">)</span><span class="op">)</span></span></code></pre>
-</div>
-<p>Open your <code>intro-to-bayes-workshop</code> folder in Positron,
+<section><h2 class="section-heading" id="conducting-bayesian-linear-regression-in-jags">Conducting Bayesian linear regression in JAGS<a class="anchor" aria-label="anchor" href="#conducting-bayesian-linear-regression-in-jags"></a></h2>
+<hr class="half-width"><p>Open your <code>intro-to-bayes-workshop</code> folder in Positron,
 create a new R script (<code>File &gt; New File... &gt; R File</code>),
 save it as <code>scripts/05_bayes_regression.R</code>, and load
 <strong><code>rjags</code></strong> (which automatically loads
 <strong><code>coda</code></strong> as well):</p>
-<div class="codewrapper sourceCode" id="cb2">
+<div class="codewrapper sourceCode" id="cb1">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">library</span><span class="op">(</span><span class="va">rjags</span><span class="op">)</span></span>
 <span><span class="kw">library</span><span class="op">(</span><span class="va">coda</span><span class="op">)</span></span></code></pre>
-</div>
 </div>
 </section><section><h2 class="section-heading" id="the-bayesian-linear-regression-model">The Bayesian linear regression model<a class="anchor" aria-label="anchor" href="#the-bayesian-linear-regression-model"></a></h2>
 <hr class="half-width"><p>Suppose we conduct a cognitive psychology study investigating how
@@ -459,7 +422,7 @@ students, alongside a self-reported <code>stress_score</code> (which we
 will use in Exercise 2).</p>
 <p>Let’s simulate this dataset in Positron so everyone works with
 identical numbers:</p>
-<div class="codewrapper sourceCode" id="cb3">
+<div class="codewrapper sourceCode" id="cb2">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -507,7 +470,7 @@ slope <span class="math inline">\(\beta_1\)</span> forces the intercept
 <span class="math inline">\(\beta_0\)</span> to swing wildly in the
 opposite direction, creating strong correlation between <span class="math inline">\(\beta_0\)</span> and <span class="math inline">\(\beta_1\)</span> that slows down Gibbs
 sampling.</li>
-</ol><div class="codewrapper sourceCode" id="cb5">
+</ol><div class="codewrapper sourceCode" id="cb4">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -577,7 +540,7 @@ interpret results on the intuitive <span class="math inline">\(\sigma\)</span> s
 <p>Unlike <code>lm()</code>, JAGS expects data as a named R
 <code>list</code> containing only the vectors and sample size referenced
 inside your JAGS model:</p>
-<div class="codewrapper sourceCode" id="cb6">
+<div class="codewrapper sourceCode" id="cb5">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -597,7 +560,7 @@ verify <code>jags_data</code> is a list of 3 elements (<code>y</code>,
 file in your project folder or store it as a character string inside
 your R script. Keeping it as a string is especially convenient when
 starting out because your entire analysis stays in one file:</p>
-<div class="codewrapper sourceCode" id="cb7">
+<div class="codewrapper sourceCode" id="cb6">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -649,7 +612,7 @@ settle into the high-probability posterior region.</li>
 <strong><code>coda.samples()</code></strong>: Draws and records
 posterior samples (<code>n.iter = 5000</code> per chain <span class="math inline">\(\rightarrow\)</span> <code>15,000</code> total
 draws) for the parameters listed in <code>variable.names</code>.</li>
-</ol><div class="codewrapper sourceCode" id="cb8">
+</ol><div class="codewrapper sourceCode" id="cb7">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -675,7 +638,7 @@ Graph information:
 
 Initializing model</code></pre>
 </div>
-<div class="codewrapper sourceCode" id="cb10">
+<div class="codewrapper sourceCode" id="cb9">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -700,7 +663,7 @@ distribution.</p>
 <h3 id="visual-check-trace-and-density-plots">Visual check: Trace and density plots<a class="anchor" aria-label="anchor" href="#visual-check-trace-and-density-plots"></a></h3>
 <p>Run <code>plot(samples)</code> and examine Positron’s
 <strong>Plots</strong> pane:</p>
-<div class="codewrapper sourceCode" id="cb11">
+<div class="codewrapper sourceCode" id="cb10">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -735,7 +698,7 @@ indicate the chains agree.</li>
 across consecutive MCMC steps to estimate how many <em>independent</em>
 draws our <code>15,000</code> iterations are worth (ideally at least
 <code>1,000+</code> per parameter for stable 95% intervals).</li>
-</ol><div class="codewrapper sourceCode" id="cb12">
+</ol><div class="codewrapper sourceCode" id="cb11">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -755,7 +718,7 @@ Multivariate psrf
 
 1</code></pre>
 </div>
-<div class="codewrapper sourceCode" id="cb14">
+<div class="codewrapper sourceCode" id="cb13">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -765,13 +728,13 @@ Multivariate psrf
 <h3 class="code-label">OUTPUT<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="output" tabindex="0"><code>    beta0     beta1     sigma
-13710.193 14570.535  7807.413 </code></pre>
+15187.051 15000.000  7721.773 </code></pre>
 </div>
 </div>
 </section><section><h2 class="section-heading" id="interpreting-the-posterior-and-plotting-uncertainty">Interpreting the posterior and plotting uncertainty<a class="anchor" aria-label="anchor" href="#interpreting-the-posterior-and-plotting-uncertainty"></a></h2>
 <hr class="half-width"><p>Once convergence looks solid, inspect the posterior summary with
 <code>summary(samples)</code>:</p>
-<div class="codewrapper sourceCode" id="cb16">
+<div class="codewrapper sourceCode" id="cb15">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -790,16 +753,16 @@ Sample size per chain = 5000
    plus standard error of the mean:
 
         Mean     SD Naive SE Time-series SE
-beta0 73.218 0.9090 0.007422       0.007839
-beta1  3.272 0.8478 0.006923       0.007053
-sigma  6.111 0.6955 0.005679       0.007897
+beta0 73.207 0.9137 0.007460       0.007414
+beta1  3.280 0.8521 0.006958       0.006957
+sigma  6.112 0.6838 0.005583       0.007789
 
 2. Quantiles for each variable:
 
         2.5%    25%    50%    75%  97.5%
-beta0 71.435 72.620 73.210 73.824 75.018
-beta1  1.631  2.708  3.277  3.832  4.945
-sigma  4.938  5.618  6.041  6.532  7.638</code></pre>
+beta0 71.395 72.606 73.214 73.825 74.992
+beta1  1.599  2.712  3.272  3.849  4.968
+sigma  4.951  5.622  6.054  6.525  7.620</code></pre>
 </div>
 <p>With our simulated dataset, you will see posterior estimates very
 close to:</p>
@@ -821,7 +784,7 @@ nightly sleep is associated with between <code>1.60</code> and
 <span class="math inline">\(\approx [4.97, 7.63]\)</span>.</li>
 </ul><p>Compare these numbers with classical ordinary least squares
 (<code>lm()</code>):</p>
-<div class="codewrapper sourceCode" id="cb18">
+<div class="codewrapper sourceCode" id="cb17">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -844,7 +807,7 @@ the parameters!</p>
 rows <span class="math inline">\(\times\)</span> <code>3</code> columns)
 using <code>as.matrix()</code> to calculate exact posterior
 probabilities for substantive research questions:</p>
-<div class="codewrapper sourceCode" id="cb20">
+<div class="codewrapper sourceCode" id="cb19">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -855,14 +818,14 @@ probabilities for substantive research questions:</p>
 <h3 class="code-label">OUTPUT<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="output" tabindex="0"><code>        beta0    beta1    sigma
-[1,] 74.34825 3.248669 5.774227
-[2,] 73.21251 2.991441 6.269513
-[3,] 71.60451 3.809309 4.877097
-[4,] 74.61689 2.717365 6.153495
-[5,] 74.01693 3.650831 6.342626
-[6,] 73.73555 2.505569 6.775933</code></pre>
+[1,] 72.56779 3.273479 6.590853
+[2,] 72.59741 4.611892 6.967076
+[3,] 70.39599 3.565354 7.216519
+[4,] 74.20376 3.204609 7.316069
+[5,] 73.35055 3.645882 7.465778
+[6,] 72.82417 2.042567 7.099902</code></pre>
 </div>
-<div class="codewrapper sourceCode" id="cb22">
+<div class="codewrapper sourceCode" id="cb21">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -872,9 +835,9 @@ probabilities for substantive research questions:</p>
 <div class="codewrapper">
 <h3 class="code-label">OUTPUT<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
-<pre class="output" tabindex="0"><code>[1] 0.9999333</code></pre>
+<pre class="output" tabindex="0"><code>[1] 0.9998667</code></pre>
 </div>
-<div class="codewrapper sourceCode" id="cb24">
+<div class="codewrapper sourceCode" id="cb23">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -884,7 +847,7 @@ probabilities for substantive research questions:</p>
 <div class="codewrapper">
 <h3 class="code-label">OUTPUT<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
-<pre class="output" tabindex="0"><code>[1] 0.9353333</code></pre>
+<pre class="output" tabindex="0"><code>[1] 0.9336</code></pre>
 </div>
 <p>Around <strong>93.6%</strong> of posterior draws satisfy <span class="math inline">\(\beta_1 &gt; 2\)</span>, giving a direct
 probability statement about practical effect magnitude that a
@@ -897,7 +860,7 @@ frequentist <em>p</em>-value cannot provide.</p>
 Plotting 100 randomly sampled posterior regression lines alongside the
 raw data makes parameter uncertainty immediately visible in Positron’s
 <strong>Plots</strong> pane:</p>
-<div class="codewrapper sourceCode" id="cb26">
+<div class="codewrapper sourceCode" id="cb25">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -970,7 +933,7 @@ setting <span class="math inline">\(\tau = 100\)</span> implies <span class="mat
 being vague, <code>dnorm(0, 100)</code> expresses an overwhelming prior
 conviction that the true slope lies within roughly <span class="math inline">\(\pm 0.20\)</span> of zero.</li>
 <li>Re-fitting with <code>beta1 ~ dnorm(0, 100)</code>:</li>
-</ol><div class="codewrapper sourceCode" id="cb28">
+</ol><div class="codewrapper sourceCode" id="cb27">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -1008,12 +971,12 @@ Sample size per chain = 5000
    plus standard error of the mean:
 
           Mean             SD       Naive SE Time-series SE
-     0.0352553      0.0995752      0.0008130      0.0008129
+     0.0347405      0.1000913      0.0008172      0.0008170
 
 2. Quantiles for each variable:
 
     2.5%      25%      50%      75%    97.5%
--0.15962 -0.03107  0.03513  0.10211  0.22967 </code></pre>
+-0.16259 -0.03174  0.03580  0.10210  0.23070 </code></pre>
 </div>
 <p>The posterior mean for <code>beta1</code> collapses from <span class="math inline">\(\approx 3.28\)</span> (<code>[1.60, 4.97]</code>)
 down to <span class="math inline">\(\approx 0.04\)</span>
@@ -1066,7 +1029,7 @@ that higher stress predicts <em>lower</em> attention
 </button>
 <div id="collapseSolution2" class="accordion-collapse collapse" data-bs-parent="#accordionSolution2" aria-labelledby="headingSolution2">
 <div class="accordion-body">
-<div class="codewrapper sourceCode" id="cb30">
+<div class="codewrapper sourceCode" id="cb29">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -1123,7 +1086,7 @@ Multivariate psrf
 
 1</code></pre>
 </div>
-<div class="codewrapper sourceCode" id="cb32">
+<div class="codewrapper sourceCode" id="cb31">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -1142,20 +1105,20 @@ Sample size per chain = 5000
    plus standard error of the mean:
 
         Mean     SD Naive SE Time-series SE
-beta0 73.208 0.7402 0.006044       0.005921
-beta1  3.235 0.6892 0.005628       0.005628
-beta2 -1.936 0.4075 0.003327       0.003303
-sigma  4.926 0.5491 0.004484       0.006261
+beta0 73.223 0.7327 0.005983       0.005983
+beta1  3.229 0.6847 0.005590       0.005591
+beta2 -1.935 0.4088 0.003338       0.003340
+sigma  4.922 0.5529 0.004514       0.006208
 
 2. Quantiles for each variable:
 
         2.5%    25%    50%    75%  97.5%
-beta0 71.762 72.716 73.202 73.698 74.690
-beta1  1.863  2.777  3.242  3.690  4.582
-beta2 -2.737 -2.211 -1.932 -1.662 -1.142
-sigma  4.007  4.540  4.871  5.259  6.151</code></pre>
+beta0 71.782 72.735 73.224 73.711 74.661
+beta1  1.853  2.775  3.239  3.678  4.577
+beta2 -2.742 -2.205 -1.930 -1.663 -1.146
+sigma  3.981  4.533  4.876  5.266  6.113</code></pre>
 </div>
-<div class="codewrapper sourceCode" id="cb34">
+<div class="codewrapper sourceCode" id="cb33">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">

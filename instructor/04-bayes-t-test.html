@@ -259,6 +259,7 @@
 <li><a href="#one-sample-and-paired-samples-bayesian-t-tests">One-sample and paired-samples Bayesian <em>t</em>-tests</a></li>
 <li><a href="#independent-samples-bayesian-t-test-and-visualizing-the-data">Independent-samples Bayesian <em>t</em>-test and visualizing the
 data</a></li>
+<li><a href="#why-jags-building-custom-bayesian-models">Why JAGS? Building custom Bayesian models</a></li>
 <li><a href="#bayesian-estimation-kruschkes-best-approach">Bayesian estimation: Kruschke’s BEST approach</a></li>
         </ul></div><!--/div.accordion-body-->
     </div><!--/div.accordion-collapse-->
@@ -366,7 +367,7 @@ data</a></li>
 <button class="accordion-button instructor-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseInstructor1" aria-expanded="false" aria-controls="collapseInstructor1">
   <h3 class="accordion-header" id="headingInstructor1">  <div class="note-square"><i aria-hidden="true" class="callout-icon" data-feather="edit-2"></i></div> Instructor Note </h3>
 </button>
-<div id="collapseInstructor1" class="accordion-collapse collapse" data-bs-parent="#accordionInstructor1" aria-labelledby="headingInstructor1">
+<div id="collapseInstructor1" class="accordion-collapse collapse" aria-labelledby="headingInstructor1" data-bs-parent="#accordionInstructor1">
 <div class="accordion-body">
 <ul><li>Have learners create a fresh script (e.g.,
 <code>bayes_ttest.R</code>) in <strong>Positron</strong> and run code
@@ -808,7 +809,7 @@ evidence</strong>?</li>
 <button class="accordion-button solution-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSolution1" aria-expanded="false" aria-controls="collapseSolution1">
   <h4 class="accordion-header" id="headingSolution1"> Show me the solution </h4>
 </button>
-<div id="collapseSolution1" class="accordion-collapse collapse" data-bs-parent="#accordionSolution1" aria-labelledby="headingSolution1">
+<div id="collapseSolution1" class="accordion-collapse collapse" aria-labelledby="headingSolution1" data-bs-parent="#accordionSolution1">
 <div class="accordion-body">
 <div class="codewrapper sourceCode" id="cb15">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
@@ -1134,7 +1135,7 @@ difference is near zero?</li>
 <button class="accordion-button solution-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSolution2" aria-expanded="false" aria-controls="collapseSolution2">
   <h4 class="accordion-header" id="headingSolution2"> Show me the solution </h4>
 </button>
-<div id="collapseSolution2" class="accordion-collapse collapse" data-bs-parent="#accordionSolution2" aria-labelledby="headingSolution2">
+<div id="collapseSolution2" class="accordion-collapse collapse" aria-labelledby="headingSolution2" data-bs-parent="#accordionSolution2">
 <div class="accordion-body">
 <div class="codewrapper sourceCode" id="cb34">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
@@ -1193,8 +1194,47 @@ better.</li>
 </div>
 </div>
 </div>
+</section><section><h2 class="section-heading" id="why-jags-building-custom-bayesian-models">Why JAGS? Building custom Bayesian models<a class="anchor" aria-label="anchor" href="#why-jags-building-custom-bayesian-models"></a></h2>
+<hr class="half-width"><p><code>ttestBF()</code> from the
+<strong><code>BayesFactor</code></strong> package, which allowed us to
+run a Bayesian <em>t</em>-test in a single line of R code using a
+built-in Cauchy prior. Pre-packaged functions are fast and convenient,
+but as your research questions grow richer, you will often want to
+<strong>write your own statistical model</strong>—choosing custom priors
+on each parameter, modeling non-normal outcomes, or extending to
+hierarchical (multilevel) designs common in psychology.</p>
+<p><strong>JAGS</strong> (<em>Just Another Gibbs Sampler</em>) is a
+probabilistic programming language designed specifically for this
+purpose:</p>
+<ol style="list-style-type: decimal"><li>You write down the generative model—how the data arise from
+parameters (<strong>likelihood</strong>) and what values of those
+parameters are plausible beforehand (<strong>priors</strong>).</li>
+<li>Using the <strong><code>rjags</code></strong> package in R, JAGS
+compiles your model and uses <strong>Markov chain Monte Carlo
+(MCMC)</strong> sampling to approximate the joint posterior distribution
+of every parameter.</li>
+</ol><div class="section level3">
+<h3 id="prerequisites-in-positron">Prerequisites in Positron<a class="anchor" aria-label="anchor" href="#prerequisites-in-positron"></a></h3>
+<p>To use JAGS from R in Positron, two components must be installed on
+your computer:</p>
+<ol style="list-style-type: decimal"><li>
+<strong>The standalone JAGS program</strong> (<a href="https://mcmc-jags.sourceforge.io/" class="external-link">JAGS download page on
+SourceForge</a>, or <code>brew install jags</code> via Homebrew on macOS
+/ <code>sudo apt install jags</code> on Ubuntu).</li>
+<li>
+<strong>The <code>rjags</code> and <code>coda</code> R
+packages</strong>, installed once in Positron’s <strong>Console</strong>
+pane:</li>
+</ol><div class="codewrapper sourceCode" id="cb38">
+<h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
+</h3>
+<pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">install.packages</span><span class="op">(</span><span class="fu">c</span><span class="op">(</span><span class="st">"rjags"</span>, <span class="st">"coda"</span><span class="op">)</span><span class="op">)</span></span></code></pre>
+</div>
+</div>
 </section><section><h2 class="section-heading" id="bayesian-estimation-kruschkes-best-approach">Bayesian estimation: Kruschke’s BEST approach<a class="anchor" aria-label="anchor" href="#bayesian-estimation-kruschkes-best-approach"></a></h2>
-<hr class="half-width"><p>Notice two strong assumptions baked into the standard JZS
+<hr class="half-width"><p>We will use JAGS to take an alternative approach to the Bayesian
+t-test. Notice two strong assumptions baked into the standard JZS
 <em>t</em>-test (<code>ttestBF()</code>):</p>
 <ol style="list-style-type: decimal"><li>Both groups are assumed to share <strong>one common standard
 deviation</strong> (<span class="math inline">\(\sigma_1 = \sigma_2 =
@@ -1304,7 +1344,7 @@ dataset and draw <code>15,000</code> MCMC samples (<code>3</code> chains
 <span class="math inline">\(\times\)</span> <code>5,000</code>
 iterations after burn-in) for <code>mu[1]</code>, <code>mu[2]</code>,
 <code>sigma[1]</code>, <code>sigma[2]</code>, and <code>nu</code>:</p>
-<div class="codewrapper sourceCode" id="cb38">
+<div class="codewrapper sourceCode" id="cb39">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -1361,7 +1401,7 @@ iterations after burn-in) for <code>mu[1]</code>, <code>mu[2]</code>,
 we can inspect the raw posterior draws for each group’s mean
 (<code>mu[1]</code>, <code>mu[2]</code>) and each group’s standard
 deviation (<code>sigma[1]</code>, <code>sigma[2]</code>):</p>
-<div class="codewrapper sourceCode" id="cb39">
+<div class="codewrapper sourceCode" id="cb40">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -1371,13 +1411,13 @@ deviation (<code>sigma[1]</code>, <code>sigma[2]</code>):</p>
 <div class="codewrapper">
 <h3 class="code-label">OUTPUT<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
-<pre class="output" tabindex="0"><code>        mu[1]    mu[2]        nu  sigma[1]  sigma[2]
-[1,] 63.11463 73.44246 49.782593 10.416306 14.678571
-[2,] 65.42756 69.91149 40.410616 11.066926 14.209406
-[3,] 61.32488 72.67728 53.764190 10.260026 13.082226
-[4,] 60.66189 74.70585  8.555652 11.827766  8.815416
-[5,] 59.66848 71.15528 10.509837  8.066760 18.837106
-[6,] 63.04108 74.19379 10.102370  9.590668  9.419674</code></pre>
+<pre class="output" tabindex="0"><code>        mu[1]    mu[2]       nu  sigma[1]  sigma[2]
+[1,] 61.18414 72.97634 48.08447 13.206360 11.122661
+[2,] 62.46634 73.26562 50.93943 13.727621 12.260439
+[3,] 65.44812 74.01304 49.94532 14.406636  9.132924
+[4,] 65.27005 76.58774 22.94798  8.766174 11.178952
+[5,] 64.61347 71.11509 27.22129 10.848586 11.925449
+[6,] 62.98729 70.88989 15.23562 10.027353 11.199055</code></pre>
 </div>
 <p>Each row of <code>best_mat</code> is one jointly plausible set of
 population parameters for the <code>reread</code> (<code>[1]</code>) and
@@ -1385,7 +1425,7 @@ population parameters for the <code>reread</code> (<code>[1]</code>) and
 the difference in means, difference in SDs, and standardized effect
 size, and print a clean summary table of posterior means, posterior SDs,
 and 95% credible intervals:</p>
-<div class="codewrapper sourceCode" id="cb41">
+<div class="codewrapper sourceCode" id="cb42">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -1419,14 +1459,14 @@ and 95% credible intervals:</p>
 <h3 class="code-label">OUTPUT<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="output" tabindex="0"><code>               Mean    SD  2.5% Median  97.5%
-mu_reread     63.91  2.13 59.71  63.93  68.15
-mu_retrieval  73.18  2.37 68.48  73.17  77.99
-sd_reread     10.10  1.68  7.40   9.90  13.92
-sd_retrieval  11.27  1.87  8.23  11.08  15.54
-nu            38.57 29.99  5.73  30.02 118.43
-diff_means     9.27  3.19  2.98   9.26  15.62
-diff_sds       1.18  2.50 -3.75   1.14   6.21
-effect_size_d  0.87  0.31  0.26   0.87   1.48</code></pre>
+mu_reread     63.95  2.14 59.72  63.94  68.26
+mu_retrieval  73.16  2.40 68.44  73.16  77.94
+sd_reread     10.13  1.70  7.39   9.93  14.05
+sd_retrieval  11.30  1.88  8.20  11.10  15.56
+nu            38.47 30.62  5.60  30.01 117.27
+diff_means     9.21  3.21  2.87   9.20  15.53
+diff_sds       1.17  2.50 -3.71   1.12   6.27
+effect_size_d  0.86  0.31  0.26   0.86   1.48</code></pre>
 </div>
 <p>Look at how informative these parameter estimates are for
 <code>memory_study</code>:</p>
@@ -1464,7 +1504,7 @@ pane—mirroring the visual output of <a href="https://www.sumsar.net/best_onlin
 group means on a shared horizontal scale (top row), the two group SDs on
 a shared scale (middle row), and the posterior differences in means and
 SDs (bottom row):</p>
-<div class="codewrapper sourceCode" id="cb43">
+<div class="codewrapper sourceCode" id="cb44">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -1524,7 +1564,7 @@ SDs (bottom row):</p>
 <span><span class="fu">plot_posterior</span><span class="op">(</span><span class="va">diff_mu</span>, <span class="st">"Difference of Means (mu[2] - mu[1])"</span>, <span class="st">"retrieval - reread (%)"</span>, <span class="st">"#9fb3c8"</span>, ref_val <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="fu">plot_posterior</span><span class="op">(</span><span class="va">diff_sd</span>, <span class="st">"Difference of SDs (sigma[2] - sigma[1])"</span>, <span class="st">"SD difference (%)"</span>,  <span class="st">"#9fb3c8"</span>, ref_val <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></code></pre>
 </div>
-<figure><img src="../fig/04-bayes-t-test-rendered-plot-best-posteriors-1.png" alt="Six-panel BEST posterior summary plot. Top row: posterior histograms for Group 1 Mean (reread, 63.95) and Group 2 Mean (retrieval, 73.15) on a shared x-axis. Middle row: posterior histograms for Group 1 SD (10.12) and Group 2 SD (11.28) on a shared x-axis. Bottom row: Difference of Means (mean 9.20, 99.8% &gt; 0) and Difference of SDs (mean 1.15, 69.1% &gt; 0) with dashed vertical reference lines at 0." style="display: block; margin: auto;" class="figure mx-auto d-block"></figure><div class="codewrapper sourceCode" id="cb44">
+<figure><img src="../fig/04-bayes-t-test-rendered-plot-best-posteriors-1.png" alt="Six-panel BEST posterior summary plot. Top row: posterior histograms for Group 1 Mean (reread, 63.95) and Group 2 Mean (retrieval, 73.15) on a shared x-axis. Middle row: posterior histograms for Group 1 SD (10.12) and Group 2 SD (11.28) on a shared x-axis. Bottom row: Difference of Means (mean 9.20, 99.8% &gt; 0) and Difference of SDs (mean 1.15, 69.1% &gt; 0) with dashed vertical reference lines at 0." style="display: block; margin: auto;" class="figure mx-auto d-block"></figure><div class="codewrapper sourceCode" id="cb45">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -1543,7 +1583,7 @@ Matter (Outlier Robustness)</h3>
 <code>memory_study</code>: participant 1 in <code>reread</code> is
 recorded as <code>118.0</code>, and participant 26 in
 <code>retrieval</code> is recorded as <code>8.0</code>:</p>
-<div class="codewrapper sourceCode" id="cb45">
+<div class="codewrapper sourceCode" id="cb46">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -1569,9 +1609,9 @@ does BEST respond to the two outliers?</li>
 <button class="accordion-button solution-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSolution3" aria-expanded="false" aria-controls="collapseSolution3">
   <h4 class="accordion-header" id="headingSolution3"> Show me the solution </h4>
 </button>
-<div id="collapseSolution3" class="accordion-collapse collapse" data-bs-parent="#accordionSolution3" aria-labelledby="headingSolution3">
+<div id="collapseSolution3" class="accordion-collapse collapse" aria-labelledby="headingSolution3" data-bs-parent="#accordionSolution3">
 <div class="accordion-body">
-<div class="codewrapper sourceCode" id="cb46">
+<div class="codewrapper sourceCode" id="cb47">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -1593,7 +1633,7 @@ sample estimates:
    mean in group reread mean in group retrieval
                  66.588                  70.676 </code></pre>
 </div>
-<div class="codewrapper sourceCode" id="cb48">
+<div class="codewrapper sourceCode" id="cb49">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -1605,7 +1645,7 @@ sample estimates:
 <pre class="output" tabindex="0"><code>   reread retrieval
  14.32955  17.11394 </code></pre>
 </div>
-<div class="codewrapper sourceCode" id="cb50">
+<div class="codewrapper sourceCode" id="cb51">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -1632,9 +1672,9 @@ sample estimates:
 <h3 class="code-label">OUTPUT<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="output" tabindex="0"><code>   mu[1]    mu[2]       nu sigma[1] sigma[2]
-   64.96    72.31     4.35    10.22    11.77 </code></pre>
+   64.95    72.34     4.30    10.12    11.73 </code></pre>
 </div>
-<div class="codewrapper sourceCode" id="cb52">
+<div class="codewrapper sourceCode" id="cb53">
 <h3 class="code-label">R<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
 <pre class="downlit sourceCode r">
@@ -1643,7 +1683,7 @@ sample estimates:
 <div class="codewrapper">
 <h3 class="code-label">OUTPUT<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
 </h3>
-<pre class="output" tabindex="0"><code>[1] 0.9711333</code></pre>
+<pre class="output" tabindex="0"><code>[1] 0.9720667</code></pre>
 </div>
 <ul><li>
 <strong>Classical <em>t</em>-test</strong>: The two outliers inflate
