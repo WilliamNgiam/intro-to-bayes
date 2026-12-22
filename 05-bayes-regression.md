@@ -58,14 +58,6 @@ Open your `intro-to-bayes-workshop` folder in Positron, create a new R script (`
 
 ``` r
 library(rjags)
-```
-
-``` error
-Error in `library()`:
-! there is no package called 'rjags'
-```
-
-``` r
 library(coda)
 ```
 
@@ -226,9 +218,16 @@ jags_mod <- jags.model(
 )
 ```
 
-``` error
-Error in `jags.model()`:
-! could not find function "jags.model"
+``` output
+Compiling model graph
+   Resolving undeclared variables
+   Allocating nodes
+Graph information:
+   Observed stochastic nodes: 45
+   Unobserved stochastic nodes: 3
+   Total graph size: 177
+
+Initializing model
 ```
 
 ``` r
@@ -236,25 +235,13 @@ close(model_conn)
 
 # Burn-in phase (discarded)
 update(jags_mod, n.iter = 2000)
-```
 
-``` error
-Error:
-! object 'jags_mod' not found
-```
-
-``` r
 # Draw posterior samples for beta0, beta1, and sigma
 samples <- coda.samples(
   model = jags_mod,
   variable.names = c("beta0", "beta1", "sigma"),
   n.iter = 5000
 )
-```
-
-``` error
-Error in `coda.samples()`:
-! could not find function "coda.samples"
 ```
 
 ## Checking MCMC convergence diagnostics
@@ -270,10 +257,7 @@ Run `plot(samples)` and examine Positron's **Plots** pane:
 plot(samples)
 ```
 
-``` error
-Error:
-! object 'samples' not found
-```
+<img src="fig/05-bayes-regression-rendered-trace-density-plots-1.png" alt="Six-panel diagnostic figure showing overlapping three-chain MCMC trace plots on the left and smooth unimodal posterior density curves on the right for beta0, beta1, and sigma." style="display: block; margin: auto;" />
 
 What to look for in Positron's **Plots** pane:
 
@@ -292,18 +276,26 @@ We pair visual checks with two standard **`coda`** diagnostics:
 gelman.diag(samples)
 ```
 
-``` error
-Error:
-! object 'samples' not found
+``` output
+Potential scale reduction factors:
+
+      Point est. Upper C.I.
+beta0          1          1
+beta1          1          1
+sigma          1          1
+
+Multivariate psrf
+
+1
 ```
 
 ``` r
 effectiveSize(samples)
 ```
 
-``` error
-Error:
-! object 'samples' not found
+``` output
+    beta0     beta1     sigma 
+13710.193 14570.535  7807.413 
 ```
 
 ## Interpreting the posterior and plotting uncertainty
@@ -315,9 +307,27 @@ Once convergence looks solid, inspect the posterior summary with `summary(sample
 summary(samples)
 ```
 
-``` error
-Error:
-! object 'samples' not found
+``` output
+
+Iterations = 3001:8000
+Thinning interval = 1 
+Number of chains = 3 
+Sample size per chain = 5000 
+
+1. Empirical mean and standard deviation for each variable,
+   plus standard error of the mean:
+
+        Mean     SD Naive SE Time-series SE
+beta0 73.218 0.9090 0.007422       0.007839
+beta1  3.272 0.8478 0.006923       0.007053
+sigma  6.111 0.6955 0.005679       0.007897
+
+2. Quantiles for each variable:
+
+        2.5%    25%    50%    75%  97.5%
+beta0 71.435 72.620 73.210 73.824 75.018
+beta1  1.631  2.708  3.277  3.832  4.945
+sigma  4.938  5.618  6.041  6.532  7.638
 ```
 
 With our simulated dataset, you will see posterior estimates very close to:
@@ -348,20 +358,17 @@ Combine all three chains into a single matrix (`15,000` rows $\times$ `3` column
 
 ``` r
 post_mat <- as.matrix(samples)
-```
-
-``` error
-Error:
-! object 'samples' not found
-```
-
-``` r
 head(post_mat)
 ```
 
-``` error
-Error:
-! object 'post_mat' not found
+``` output
+        beta0    beta1    sigma
+[1,] 74.34825 3.248669 5.774227
+[2,] 73.21251 2.991441 6.269513
+[3,] 71.60451 3.809309 4.877097
+[4,] 74.61689 2.717365 6.153495
+[5,] 74.01693 3.650831 6.342626
+[6,] 73.73555 2.505569 6.775933
 ```
 
 ``` r
@@ -369,9 +376,8 @@ Error:
 mean(post_mat[, "beta1"] > 0)
 ```
 
-``` error
-Error:
-! object 'post_mat' not found
+``` output
+[1] 0.9999333
 ```
 
 ``` r
@@ -379,9 +385,8 @@ Error:
 mean(post_mat[, "beta1"] > 2)
 ```
 
-``` error
-Error:
-! object 'post_mat' not found
+``` output
+[1] 0.9353333
 ```
 
 Around **93.6%** of posterior draws satisfy $\beta_1 > 2$, giving a direct probability statement about practical effect magnitude that a frequentist *p*-value cannot provide.
@@ -405,22 +410,10 @@ plot(
   ylab = "Sustained attention score",
   main = "Posterior Regression Lines (100 MCMC Draws)"
 )
-```
 
-<img src="fig/05-bayes-regression-rendered-plot-posterior-lines-1.png" alt="Scatter plot of sleep hours versus attention score overlaid with a semi-transparent fan of 100 posterior regression lines and a bold solid posterior mean regression line." style="display: block; margin: auto;" />
-
-``` r
 # Overlay 100 random posterior regression lines
 set.seed(303)
 draw_idx <- sample(nrow(post_mat), size = 100)
-```
-
-``` error
-Error:
-! object 'post_mat' not found
-```
-
-``` r
 for (idx in draw_idx) {
   lines(
     x_grid,
@@ -428,14 +421,7 @@ for (idx in draw_idx) {
     col = rgb(0.15, 0.49, 0.44, alpha = 0.15)
   )
 }
-```
 
-``` error
-Error:
-! object 'draw_idx' not found
-```
-
-``` r
 # Overlay the posterior mean regression line
 lines(
   x_grid,
@@ -445,10 +431,7 @@ lines(
 )
 ```
 
-``` error
-Error:
-! object 'post_mat' not found
-```
+<img src="fig/05-bayes-regression-rendered-plot-posterior-lines-1.png" alt="Scatter plot of sleep hours versus attention score overlaid with a semi-transparent fan of 100 posterior regression lines and a bold solid posterior mean regression line." style="display: block; margin: auto;" />
 
 Notice how the fan of plausible lines is narrowest near the center of the data ($\approx 7$ hours of sleep) and flares wider toward the extremes (`5` and `9` hours), naturally capturing both intercept and slope uncertainty.
 
@@ -490,39 +473,29 @@ model {
 set.seed(303)
 tight_conn <- textConnection(tight_model_string)
 tight_mod <- jags.model(tight_conn, data = jags_data, n.chains = 3, n.adapt = 1000, quiet = TRUE)
-```
-
-``` error
-Error in `jags.model()`:
-! could not find function "jags.model"
-```
-
-``` r
 close(tight_conn)
 update(tight_mod, n.iter = 2000)
-```
-
-``` error
-Error:
-! object 'tight_mod' not found
-```
-
-``` r
 tight_samples <- coda.samples(tight_mod, variable.names = c("beta1"), n.iter = 5000)
-```
-
-``` error
-Error in `coda.samples()`:
-! could not find function "coda.samples"
-```
-
-``` r
 summary(tight_samples)
 ```
 
-``` error
-Error:
-! object 'tight_samples' not found
+``` output
+
+Iterations = 3001:8000
+Thinning interval = 1 
+Number of chains = 3 
+Sample size per chain = 5000 
+
+1. Empirical mean and standard deviation for each variable,
+   plus standard error of the mean:
+
+          Mean             SD       Naive SE Time-series SE 
+     0.0352553      0.0995752      0.0008130      0.0008129 
+
+2. Quantiles for each variable:
+
+    2.5%      25%      50%      75%    97.5% 
+-0.15962 -0.03107  0.03513  0.10211  0.22967 
 ```
 
 The posterior mean for `beta1` collapses from $\approx 3.28$ (`[1.60, 4.97]`) down to $\approx 0.04$ (`[-0.16, 0.23]`), completely overwhelming the data! Always double-check that normal precisions in JAGS use $\tau = 1 / \sigma^2$ (e.g., `1.0E-4` for $\text{SD} = 100$, or `1 / pow(100, 2)`).
@@ -574,71 +547,68 @@ model {
 set.seed(303)
 mult_conn <- textConnection(mult_model_string)
 mult_mod <- jags.model(mult_conn, data = jags_data_mult, n.chains = 3, n.adapt = 1000, quiet = TRUE)
-```
-
-``` error
-Error in `jags.model()`:
-! could not find function "jags.model"
-```
-
-``` r
 close(mult_conn)
 
 update(mult_mod, n.iter = 2000)
-```
-
-``` error
-Error:
-! object 'mult_mod' not found
-```
-
-``` r
 mult_samples <- coda.samples(
   mult_mod,
   variable.names = c("beta0", "beta1", "beta2", "sigma"),
   n.iter = 5000
 )
-```
 
-``` error
-Error in `coda.samples()`:
-! could not find function "coda.samples"
-```
-
-``` r
 gelman.diag(mult_samples)
 ```
 
-``` error
-Error:
-! object 'mult_samples' not found
+``` output
+Potential scale reduction factors:
+
+      Point est. Upper C.I.
+beta0          1          1
+beta1          1          1
+beta2          1          1
+sigma          1          1
+
+Multivariate psrf
+
+1
 ```
 
 ``` r
 summary(mult_samples)
 ```
 
-``` error
-Error:
-! object 'mult_samples' not found
+``` output
+
+Iterations = 3001:8000
+Thinning interval = 1 
+Number of chains = 3 
+Sample size per chain = 5000 
+
+1. Empirical mean and standard deviation for each variable,
+   plus standard error of the mean:
+
+        Mean     SD Naive SE Time-series SE
+beta0 73.208 0.7402 0.006044       0.005921
+beta1  3.235 0.6892 0.005628       0.005628
+beta2 -1.936 0.4075 0.003327       0.003303
+sigma  4.926 0.5491 0.004484       0.006261
+
+2. Quantiles for each variable:
+
+        2.5%    25%    50%    75%  97.5%
+beta0 71.762 72.716 73.202 73.698 74.690
+beta1  1.863  2.777  3.242  3.690  4.582
+beta2 -2.737 -2.211 -1.932 -1.662 -1.142
+sigma  4.007  4.540  4.871  5.259  6.151
 ```
 
 ``` r
 mult_mat <- as.matrix(mult_samples)
-```
-
-``` error
-Error:
-! object 'mult_samples' not found
-```
-
-``` r
 mean(mult_mat[, "beta2"] < 0)
 ```
 
-``` error
-Error:
-! object 'mult_mat' not found
+``` output
+[1] 1
 ```
 
 - All $\hat{R}$ values are $\approx 1.00$, confirming clean convergence across the 3 chains.

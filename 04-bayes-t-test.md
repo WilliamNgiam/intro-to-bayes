@@ -463,13 +463,13 @@ We can also check prior sensitivity across `ttestBF()`'s three Cauchy scale pres
 scales <- c("medium", "wide", "ultrawide")
 
 sapply(scales, function(r) {
-  extractBF(ttestBF(formula = recall_score ~ condition, data = clean_data, rscale = r), onlybf = TRUE)
+  extractBF(ttestBF(formula = recall_score ~ condition, data = memory_study, rscale = r), onlybf = TRUE)
 })
 ```
 
-``` error
-Error in `h()`:
-! error in evaluating the argument 'x' in selecting a method for function 'extractBF': object 'clean_data' not found
+``` output
+   medium      wide ultrawide 
+ 13.58951  13.15080  11.64551 
 ```
 
 Across all three prior scales, $BF_{10}$ stays between `11.6` and `13.6`, confirming strong support for a retrieval-practice effect.
@@ -608,14 +608,7 @@ Let's fit Kruschke's BEST model to our `memory_study` dataset and draw `15,000` 
 
 ``` r
 library(rjags)
-```
 
-``` error
-Error in `library()`:
-! there is no package called 'rjags'
-```
-
-``` r
 best_data <- list(
   y      = memory_study$recall_score,
   g      = as.numeric(memory_study$condition), # 1 = reread, 2 = retrieval
@@ -651,26 +644,11 @@ model {
 set.seed(202)
 best_conn <- textConnection(best_model_string)
 best_mod <- jags.model(best_conn, data = best_data, n.chains = 3, n.adapt = 1000, quiet = TRUE)
-```
-
-``` error
-Error in `jags.model()`:
-! could not find function "jags.model"
-```
-
-``` r
 close(best_conn)
 
 # Burn-in
 update(best_mod, n.iter = 2000)
-```
 
-``` error
-Error in `h()`:
-! error in evaluating the argument 'object' in selecting a method for function 'update': object 'best_mod' not found
-```
-
-``` r
 # Draw posterior samples for group means, group SDs, and normality nu
 best_samples <- coda.samples(
   best_mod,
@@ -679,30 +657,22 @@ best_samples <- coda.samples(
 )
 ```
 
-``` error
-Error in `coda.samples()`:
-! could not find function "coda.samples"
-```
-
 Let's convert the MCMC chains into a matrix `best_mat` so we can inspect the raw posterior draws for each group's mean (`mu[1]`, `mu[2]`) and each group's standard deviation (`sigma[1]`, `sigma[2]`):
 
 
 ``` r
 best_mat <- as.matrix(best_samples)
-```
-
-``` error
-Error in `h()`:
-! error in evaluating the argument 'x' in selecting a method for function 'as.matrix': object 'best_samples' not found
-```
-
-``` r
 head(best_mat)
 ```
 
-``` error
-Error in `h()`:
-! error in evaluating the argument 'x' in selecting a method for function 'head': object 'best_mat' not found
+``` output
+        mu[1]    mu[2]        nu  sigma[1]  sigma[2]
+[1,] 63.11463 73.44246 49.782593 10.416306 14.678571
+[2,] 65.42756 69.91149 40.410616 11.066926 14.209406
+[3,] 61.32488 72.67728 53.764190 10.260026 13.082226
+[4,] 60.66189 74.70585  8.555652 11.827766  8.815416
+[5,] 59.66848 71.15528 10.509837  8.066760 18.837106
+[6,] 63.04108 74.19379 10.102370  9.590668  9.419674
 ```
 
 Each row of `best_mat` is one jointly plausible set of population parameters for the `reread` (`[1]`) and `retrieval` (`[2]`) groups! Let's add columns for the difference in means, difference in SDs, and standardized effect size, and print a clean summary table of posterior means, posterior SDs, and 95% credible intervals:
@@ -710,32 +680,9 @@ Each row of `best_mat` is one jointly plausible set of population parameters for
 
 ``` r
 diff_mu  <- best_mat[, "mu[2]"] - best_mat[, "mu[1]"]
-```
-
-``` error
-Error:
-! object 'best_mat' not found
-```
-
-``` r
 diff_sd  <- best_mat[, "sigma[2]"] - best_mat[, "sigma[1]"]
-```
-
-``` error
-Error:
-! object 'best_mat' not found
-```
-
-``` r
 eff_size <- diff_mu / sqrt((best_mat[, "sigma[1]"]^2 + best_mat[, "sigma[2]"]^2) / 2)
-```
 
-``` error
-Error:
-! object 'diff_mu' not found
-```
-
-``` r
 param_draws <- cbind(
   mu_reread      = best_mat[, "mu[1]"],
   mu_retrieval   = best_mat[, "mu[2]"],
@@ -746,14 +693,7 @@ param_draws <- cbind(
   diff_sds       = diff_sd,
   effect_size_d  = eff_size
 )
-```
 
-``` error
-Error:
-! object 'best_mat' not found
-```
-
-``` r
 best_summary <- t(apply(param_draws, 2, function(x) {
   c(
     Mean   = mean(x),
@@ -763,20 +703,19 @@ best_summary <- t(apply(param_draws, 2, function(x) {
     `97.5%`= unname(quantile(x, 0.975))
   )
 }))
-```
-
-``` error
-Error in `h()`:
-! error in evaluating the argument 'x' in selecting a method for function 't': object 'param_draws' not found
-```
-
-``` r
 round(best_summary, 2)
 ```
 
-``` error
-Error:
-! object 'best_summary' not found
+``` output
+               Mean    SD  2.5% Median  97.5%
+mu_reread     63.91  2.13 59.71  63.93  68.15
+mu_retrieval  73.18  2.37 68.48  73.17  77.99
+sd_reread     10.10  1.68  7.40   9.90  13.92
+sd_retrieval  11.27  1.87  8.23  11.08  15.54
+nu            38.57 29.99  5.73  30.02 118.43
+diff_means     9.27  3.19  2.98   9.26  15.62
+diff_sds       1.18  2.50 -3.75   1.14   6.21
+effect_size_d  0.87  0.31  0.26   0.87   1.48
 ```
 
 Look at how informative these parameter estimates are for `memory_study`:
@@ -834,78 +773,22 @@ plot_posterior <- function(draws, title, xlab, fill_col, xlim_range = NULL, ref_
 old_par <- par(mfrow = c(3, 2), mar = c(4.1, 4.0, 3.3, 1.2))
 
 mu_xlim    <- range(c(best_mat[, "mu[1]"], best_mat[, "mu[2]"]))
-```
-
-``` error
-Error:
-! object 'best_mat' not found
-```
-
-``` r
 sigma_xlim <- range(c(best_mat[, "sigma[1]"], best_mat[, "sigma[2]"]))
-```
 
-``` error
-Error:
-! object 'best_mat' not found
-```
-
-``` r
 # Row 1: Posterior for each group's mean (shared x-axis)
 plot_posterior(best_mat[, "mu[1]"], "Group 1 Mean: mu[1] (reread)",    "Recall score (%)", "#e5b887", xlim_range = mu_xlim)
-```
-
-``` error
-Error:
-! object 'best_mat' not found
-```
-
-``` r
 plot_posterior(best_mat[, "mu[2]"], "Group 2 Mean: mu[2] (retrieval)", "Recall score (%)", "#7fb8ad", xlim_range = mu_xlim)
-```
 
-``` error
-Error:
-! object 'best_mat' not found
-```
-
-``` r
 # Row 2: Posterior for each group's SD (shared x-axis)
 plot_posterior(best_mat[, "sigma[1]"], "Group 1 SD: sigma[1] (reread)",    "SD (%)", "#e5b887", xlim_range = sigma_xlim)
-```
-
-``` error
-Error:
-! object 'best_mat' not found
-```
-
-``` r
 plot_posterior(best_mat[, "sigma[2]"], "Group 2 SD: sigma[2] (retrieval)", "SD (%)", "#7fb8ad", xlim_range = sigma_xlim)
-```
 
-``` error
-Error:
-! object 'best_mat' not found
-```
-
-``` r
 # Row 3: Posterior differences with reference line at 0
 plot_posterior(diff_mu, "Difference of Means (mu[2] - mu[1])", "retrieval - reread (%)", "#9fb3c8", ref_val = 0)
-```
-
-``` error
-Error:
-! object 'diff_mu' not found
-```
-
-``` r
 plot_posterior(diff_sd, "Difference of SDs (sigma[2] - sigma[1])", "SD difference (%)",  "#9fb3c8", ref_val = 0)
 ```
 
-``` error
-Error:
-! object 'diff_sd' not found
-```
+<img src="fig/04-bayes-t-test-rendered-plot-best-posteriors-1.png" alt="Six-panel BEST posterior summary plot. Top row: posterior histograms for Group 1 Mean (reread, 63.95) and Group 2 Mean (retrieval, 73.15) on a shared x-axis. Middle row: posterior histograms for Group 1 SD (10.12) and Group 2 SD (11.28) on a shared x-axis. Bottom row: Difference of Means (mean 9.20, 99.8% &gt; 0) and Difference of SDs (mean 1.15, 69.1% &gt; 0) with dashed vertical reference lines at 0." style="display: block; margin: auto;" />
 
 ``` r
 par(old_par)
@@ -973,57 +856,25 @@ best_out_data <- list(
 set.seed(202)
 out_conn <- textConnection(best_model_string)
 out_mod <- jags.model(out_conn, data = best_out_data, n.chains = 3, n.adapt = 1000, quiet = TRUE)
-```
-
-``` error
-Error in `jags.model()`:
-! could not find function "jags.model"
-```
-
-``` r
 close(out_conn)
 update(out_mod, n.iter = 2000)
-```
-
-``` error
-Error in `h()`:
-! error in evaluating the argument 'object' in selecting a method for function 'update': object 'out_mod' not found
-```
-
-``` r
 out_samples <- coda.samples(out_mod, variable.names = c("mu", "sigma", "nu"), n.iter = 5000)
-```
 
-``` error
-Error in `coda.samples()`:
-! could not find function "coda.samples"
-```
-
-``` r
 out_mat <- as.matrix(out_samples)
-```
-
-``` error
-Error in `h()`:
-! error in evaluating the argument 'x' in selecting a method for function 'as.matrix': object 'out_samples' not found
-```
-
-``` r
 round(apply(out_mat, 2, median), 2)
 ```
 
-``` error
-Error:
-! object 'out_mat' not found
+``` output
+   mu[1]    mu[2]       nu sigma[1] sigma[2] 
+   64.96    72.31     4.35    10.22    11.77 
 ```
 
 ``` r
 mean((out_mat[, "mu[2]"] - out_mat[, "mu[1]"]) > 0)
 ```
 
-``` error
-Error in `h()`:
-! error in evaluating the argument 'x' in selecting a method for function 'mean': object 'out_mat' not found
+``` output
+[1] 0.9711333
 ```
 
 - **Classical *t*-test**: The two outliers inflate the sample SDs from `~10–11` up to `14.3` and `17.1`, pull the sample means toward each other (`66.6` vs `70.7`), and wipe out statistical significance ($t = -0.92, p = .365$).
