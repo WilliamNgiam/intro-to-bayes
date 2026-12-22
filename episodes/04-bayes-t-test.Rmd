@@ -311,7 +311,7 @@ We can also check prior sensitivity across `ttestBF()`'s three Cauchy scale pres
 scales <- c("medium", "wide", "ultrawide")
 
 sapply(scales, function(r) {
-  extractBF(ttestBF(formula = recall_score ~ condition, data = clean_data, rscale = r), onlybf = TRUE)
+  extractBF(ttestBF(formula = recall_score ~ condition, data = memory_study, rscale = r), onlybf = TRUE)
 })
 ```
 

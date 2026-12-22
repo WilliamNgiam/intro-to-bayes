@@ -72,6 +72,8 @@ jobs:
           sudo apt-get install -y \
             jags \
             pkg-config \
+            libblas-dev \
+            liblapack-dev \
             libcurl4-openssl-dev \
             libssl-dev \
             libxml2-dev \
@@ -95,12 +97,30 @@ jobs:
       - name: "Setup Lesson Engine"
         uses: carpentries/actions/setup-sandpaper@main
         with:
-          cache-version: ${{ secrets.CACHE_VERSION || '1' }}
+          cache-version: ${{ secrets.CACHE_VERSION || '2' }}
 
       - name: "Setup Package Cache"
         uses: carpentries/actions/setup-lesson-deps@main
         with:
-          cache-version: ${{ secrets.CACHE_VERSION || '1' }}
+          cache-version: ${{ secrets.CACHE_VERSION || '2' }}
+
+      - name: "Ensure {rjags} is Installed in Lesson Cache"
+        run: |
+          Sys.setenv("RENV_PROFILE" = "lesson-requirements")
+          lib <- renv::paths$library()
+          .libPaths(c(lib, .libPaths()))
+          if (!requireNamespace("rjags", quietly = TRUE)) {
+            install.packages(
+              "https://cran.rstudio.com/src/contrib/Archive/rjags/rjags_4-17.tar.gz",
+              repos = NULL,
+              type = "source",
+              lib = lib
+            )
+            renv::snapshot(lockfile = renv::paths$lockfile(), prompt = FALSE)
+          }
+          library(rjags)
+          library(BayesFactor)
+        shell: Rscript {0}
 
       - name: "Validate and Build Markdown"
         id: build-site
